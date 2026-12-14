@@ -146,18 +146,14 @@ body:has(#hero-gangster-titulo) .header__nav a { color: var(--texto); }
 .hero__sub { margin: 24px 0 32px; max-width: 440px; color: var(--texto-2); font-size: 17px; }
 .hero__ctas { display: flex; gap: 12px; flex-wrap: wrap; }
 .hero__img { position: relative; align-self: stretch; }
-.hero__img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 42%;
-  -webkit-mask-image: radial-gradient(ellipse 52% 62% at 55% 50%, #000 62%, transparent 100%);
-  mask-image: radial-gradient(ellipse 52% 62% at 55% 50%, #000 62%, transparent 100%); }
+.hero__img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; padding: clamp(0px, 2vw, 24px); }
 .hero__brilho { position: absolute; left: -10%; top: 20%; width: 60%; height: 60%; background: radial-gradient(closest-side, rgba(5, 66, 244, 0.28), transparent); filter: blur(20px); animation: pulso 4s var(--ease) infinite alternate; pointer-events: none; }
-.hero__marker { position: absolute; right: 4%; top: 10%; z-index: 3; font-size: clamp(18px, 2vw, 26px); color: var(--texto); }
 .hero__local { position: absolute; left: var(--pad); bottom: 20px; color: var(--texto-3); z-index: 2; }
 @keyframes pulso { from { opacity: 0.55; } to { opacity: 1; } }
 @media (max-width: 860px) {
   .hero__in { grid-template-columns: 1fr; min-height: auto; }
   .hero__img { order: -1; height: 360px; margin: 0 calc(var(--pad) * -1); }
   .hero__texto { padding: 8px 0 56px; }
-  .hero__marker { top: 6%; right: 6%; }
   .hero__local { display: none; }
 }
 
@@ -217,13 +213,14 @@ body:has(#hero-gangster-titulo) .header__nav a { color: var(--texto); }
 
 /* ---------- manifesto ---------- */
 .manifesto { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(24px, 5vw, 72px); align-items: center; }
-.manifesto__img { position: relative; aspect-ratio: 1; border: 1px solid var(--linha); overflow: clip; }
+.manifesto__img { position: relative; margin: 0; aspect-ratio: 5 / 4; border: 1px solid var(--linha); overflow: clip; background: radial-gradient(ellipse at 50% 32%, #17223e, var(--grafite) 73%); }
 .manifesto__img img { width: 100%; height: 100%; object-fit: cover; }
+.manifesto__img--detalhe img { object-position: center 32%; }
+.manifesto__img figcaption { position: absolute; inset: auto 0 0; padding: 26px 18px 15px; color: var(--texto); background: linear-gradient(transparent, rgb(5 5 7 / 95%)); }
+.manifesto__origem { display: flex; align-items: center; gap: 12px; color: var(--texto-2); }
+.manifesto__origem img { width: 22px; height: auto; }
 .manifesto__texto { display: flex; flex-direction: column; gap: 24px; }
 .manifesto__texto h2 { font-size: var(--fs-h1); }
-.manifesto__lista { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
-.manifesto__lista li { display: flex; gap: 12px; align-items: center; color: var(--texto-2); }
-.manifesto__lista li::before { content: ""; width: 18px; height: 14px; flex: none; background: url("/marca/coroa.png") center / contain no-repeat; }
 @media (max-width: 860px) { .manifesto { grid-template-columns: 1fr; } }
 
 /* ---------- lista de espera ---------- */
@@ -315,7 +312,10 @@ body:has(#hero-gangster-titulo) .header__nav a { color: var(--texto); }
 .qtd button { width: 32px; height: 32px; color: var(--texto-2); }
 .qtd span { min-width: 28px; text-align: center; font-variant-numeric: tabular-nums; }
 .vazio { padding: 40px 0; text-align: center; display: grid; gap: 16px; justify-items: center; color: var(--texto-2); }
-.vazio > img { width: 180px; border: 1px solid var(--linha); }
+.vazio > svg { color: var(--azul-neon); }
+.vazio h2 { color: var(--texto); font-size: var(--fs-h3); }
+.vazio--pagina { padding-block: clamp(64px, 10vw, 120px); }
+.vazio--pagina h1 { max-width: 20ch; color: var(--texto); font-size: var(--fs-h1); }
 .modal { position: fixed; z-index: 61; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(640px, calc(100vw - 24px)); max-height: calc(100vh - 48px); overflow-y: auto; background: var(--grafite); border: 1px solid var(--linha); padding: 28px; animation: aparece 160ms var(--ease); }
 @media (max-width: 640px) { .modal { top: auto; bottom: 0; left: 0; transform: none; width: 100vw; max-height: 88vh; } }
 .tabela { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 14px; }
@@ -423,12 +423,6 @@ body:has(#hero-gangster-titulo) .header__nav a { color: var(--texto); }
 .decodifica--ativa .decodifica__f { visibility: hidden; }
 .decodifica__r { position: absolute; inset: 0; text-align: center; color: var(--azul-neon); }
 
-/* ---------- Brutto como guia ---------- */
-.brutto { display: flex; align-items: flex-end; gap: 12px; text-align: left; }
-.brutto__avatar { flex: none; border-radius: 50%; object-fit: cover; border: 1px solid var(--azul-015); box-shadow: var(--glow-azul); background: var(--grafite-2); }
-.brutto__fala { position: relative; max-width: 340px; padding: 10px 14px; background: var(--grafite-2); border: 1px solid var(--linha); color: var(--texto); font-size: 14px; line-height: 1.45; }
-.brutto__fala::before { content: ""; position: absolute; left: -7px; bottom: 14px; width: 12px; height: 12px; background: var(--grafite-2); border-left: 1px solid var(--linha); border-bottom: 1px solid var(--linha); transform: rotate(45deg); }
-.vazio .brutto { justify-content: center; }
 
 /* ---------- peça voa para a sacola ---------- */
 .voo-sacola { position: fixed; z-index: 90; pointer-events: none; object-fit: contain; will-change: transform, opacity; filter: drop-shadow(0 12px 24px rgba(5, 66, 244, 0.45)); }
@@ -576,14 +570,15 @@ body:has(#hero-gangster-titulo) .header__nav a { color: var(--texto); }
 .arquivo { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 20px; }
 .drop-arq { display: grid; border: 1px solid var(--linha); background: var(--grafite); }
 .drop-arq__img { position: relative; aspect-ratio: 4 / 5; overflow: clip; }
-.drop-arq__img img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) brightness(0.5); transition: filter 500ms var(--ease); }
-.drop-arq:hover .drop-arq__img img { filter: grayscale(0.4) brightness(0.68); }
+.drop-arq__img img { width: 100%; height: 100%; object-fit: contain; filter: grayscale(0.35) brightness(0.78); transition: filter 500ms var(--ease); }
+.drop-arq:hover .drop-arq__img img { filter: none; }
 .drop-arq__carimbo { position: absolute; left: 50%; top: 50%; translate: -50% -50%; rotate: -12deg; white-space: nowrap; font-size: clamp(28px, 4vw, 40px); letter-spacing: 0.06em; color: var(--erro); border: 3px solid var(--erro); padding: 6px 14px; }
 .drop-arq__carimbo .decodifica__r { color: inherit; }
 .drop-arq__info { display: grid; gap: 10px; padding: 16px; }
 .drop-arq__pecas { list-style: none; margin: 0; padding: 0; display: flex; gap: 8px; }
 .drop-arq__pecas img { width: 56px; height: 56px; object-fit: contain; border: 1px solid var(--linha); background: var(--grafite-2); }
-.arquivo-vazio { display: grid; gap: 20px; justify-items: start; padding: 28px; border: 1px dashed var(--linha); }
+.arquivo-vazio { display: grid; gap: 16px; justify-items: start; padding: clamp(20px, 5vw, 40px); border: 1px solid var(--linha); border-left: 2px solid var(--azul-015); background: var(--grafite); }
+.arquivo-vazio h2 { font-size: var(--fs-h2); }
 
 /* ---------- Pix: tempo e lembrete ---------- */
 .pix-tempo { display: grid; gap: 10px; }
@@ -591,6 +586,7 @@ body:has(#hero-gangster-titulo) .header__nav a { color: var(--texto); }
 .pix-tempo__topo strong { font-size: 28px; font-stretch: 112%; }
 .pix-tempo__trilho { height: 4px; background: var(--linha); }
 .pix-tempo__trilho span { display: block; height: 100%; background: var(--azul-015); transition: width 1s linear; }
+.pix-tempo__aviso { color: var(--ouro-coroa); font-size: 14px; }
 .etapa--urgente { border-color: var(--ouro-coroa); }
 .etapa--urgente .pix-tempo__trilho span { background: var(--ouro-coroa); }
 .etapa--urgente .pix-tempo__topo strong { color: var(--ouro-coroa); }

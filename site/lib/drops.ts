@@ -12,18 +12,18 @@ export type Drop = {
   imagem: string;
 };
 
-export const drops: Drop[] = [
-  {
-    slug: "ultra-piloto",
-    nome: "ULTRA — Piloto",
-    linha: "ULTRA",
-    inicio: loja.dropData,
-    fim: process.env.DROP_FIM?.trim() || null,
-    esgotado: process.env.DROP_ESGOTADO === "1",
-    pecas: ["gangster"],
-    imagem: "/cenas/ultra-piloto.webp",
-  },
-];
+export const dropUltraPiloto: Drop = {
+  slug: "ultra-piloto",
+  nome: "ULTRA — Piloto",
+  linha: "ULTRA",
+  inicio: loja.dropData,
+  fim: process.env.DROP_FIM?.trim() || null,
+  esgotado: process.env.DROP_ESGOTADO === "1",
+  pecas: ["gangster"],
+  imagem: "/editorial/gangster-cabide.webp",
+};
+
+export const drops = [dropUltraPiloto];
 
 export type EstadoDrop = "sem-data" | "em-breve" | "no-ar" | "encerrado";
 

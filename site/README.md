@@ -18,11 +18,11 @@ No **modo demo** (padrão) o site funciona de ponta a ponta sem nenhuma conta: f
 
 | Rota | O quê |
 |---|---|
-| `/` | Duas portas do mesmo peso (ULTRA × Originais), benefícios, grade, manifesto (Brutto), lista de espera. Com drop no ar, vira a grade com a peça do drop em destaque (prévia no demo: `/?previa=drop`) |
+| `/` | Duas portas do mesmo peso (ULTRA × Originais), benefícios, grade, manifesto e detalhe da Gangster, lista de espera. Com drop no ar, vira a grade com a peça do drop em destaque (prévia no demo: `/?previa=drop`) |
 | `/loja` | Grade com filtro ULTRA / Originais e botão de tamanho da grade (2 ou 4 por linha; 1 ou 2 no celular), lembrado no navegador |
-| `/produto/[slug]` | Galeria por cor (trocar a cor troca as fotos), lupa no hover e tela cheia (toque/clique; voltar fecha), vídeo, preço no Pix, tamanho esgotado com "avise-me", tabela de medidas com dica do Brutto, frete por CEP, bloco "A estampa" (linha ULTRA) |
+| `/produto/[slug]` | Galeria por cor (trocar a cor troca as fotos), lupa no hover e tela cheia (toque/clique; voltar fecha), vídeo, preço no Pix, tamanho esgotado com "avise-me", tabela de medidas com instruções, frete por CEP, bloco "A estampa" (linha ULTRA) |
 | `/checkout` | Sem cadastro: dados → CEP → frete (grátis acima do mínimo) → aceite → escolhe Pix ou cartão → Payment Brick só com o método escolhido |
-| `/pedido/[id]?t=` | QR do Pix + copia-e-cola, tempo restante com barra, aviso do Brutto perto de vencer, "gerar novo Pix" quando vence, linha do tempo |
+| `/pedido/[id]?t=` | QR do Pix + copia-e-cola, tempo restante com barra, aviso de Pix perto de vencer, "gerar novo Pix" quando vence, linha do tempo |
 | `/drop` | ULTRA — Piloto: título e contagem que se decodificam + lista de espera |
 | `/arquivo` | Drops encerrados com carimbo ESGOTADO (`DROP_FIM` / `DROP_ESGOTADO`) |
 | `/admin` | Pedidos por status; demanda do avise-me por peça/cor/tamanho; no pedido: lembrete de Pix no WhatsApp, nº da compra na loja oficial, rastreio, nota interna |

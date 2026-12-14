@@ -5,10 +5,9 @@ import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { BarraFreteGratis, useSacola } from "./Sacola";
-import { Brutto } from "./Brutto";
 import { brl, cpfValido, formatarCep, formatarCpf, formatarTelefone, soDigitos } from "@/lib/formato";
 import type { OpcaoFrete } from "@/lib/tipos";
-import { IconeCadeado, IconeCartao, IconePix } from "./Icones";
+import { IconeCadeado, IconeCartao, IconePix, IconeSacola } from "./Icones";
 
 const PagamentoMP = dynamic(() => import("./PagamentoMP"), { ssr: false });
 
@@ -142,10 +141,11 @@ export function Checkout({ pagamentoReal, publicKey, maxParcelas }: Props) {
 
   if (s.pronta && s.itens.length === 0 && !pedido) {
     return (
-      <div className="vazio" style={{ padding: "96px 0" }}>
-        <Brutto fala="Sacola vazia. Escolhe uma peça que eu te espero aqui." tamanho={96} />
+      <section className="vazio vazio--pagina">
+        <IconeSacola size={36} />
+        <h2 className="display">Sua sacola está vazia</h2>
         <Link className="btn btn--primario" href="/loja">Ver peças</Link>
-      </div>
+      </section>
     );
   }
 

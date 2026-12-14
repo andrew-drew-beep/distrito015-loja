@@ -5,8 +5,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import type { ItemSacola } from "@/lib/tipos";
 import { brl } from "@/lib/formato";
 import { descontoPixItens, faltaFreteGratis } from "@/lib/precos";
-import { IconeFechar } from "./Icones";
-import { Brutto } from "./Brutto";
+import { IconeFechar, IconeSacola } from "./Icones";
 
 export type ResumoProduto = {
   nome: string;
@@ -251,7 +250,8 @@ function SacolaDrawer() {
         {s.itens.length === 0 ? (
           <div className="drawer__lista">
             <div className="vazio">
-              <Brutto fala="Sacola vazia. Tô de olho." tamanho={88} />
+              <IconeSacola size={32} />
+              <h2 className="display">Sua sacola está vazia</h2>
               <Link href="/loja" className="btn btn--secundario" onClick={s.fechar}>
                 Ver peças
               </Link>

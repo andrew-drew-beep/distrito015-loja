@@ -6,7 +6,6 @@ import type { VisaoPedido } from "@/lib/visao";
 import { ROTULO_STATUS, type StatusPedido } from "@/lib/tipos";
 import { brl } from "@/lib/formato";
 import { waLinkPublico } from "@/lib/publico";
-import { Brutto } from "./Brutto";
 
 const TRILHA: StatusPedido[] = ["aguardando_pagamento", "pago", "encomendado", "postado", "entregue"];
 
@@ -42,7 +41,6 @@ export function PedidoAcompanhar({ inicial, token, pixMin, lembreteMin }: Props)
   const restaMs = pix?.expiraEm && agora !== null ? new Date(pix.expiraEm).getTime() - agora : null;
   const venceu = p.status === "expirado" || (p.status === "aguardando_pagamento" && restaMs !== null && restaMs <= 0);
   const urgente = restaMs !== null && restaMs > 0 && restaMs <= lembreteMin * 60_000;
-  const minutos = restaMs !== null ? Math.ceil(restaMs / 60_000) : 0;
   const wa = waLinkPublico(`Oi! Sobre o pedido ${p.id}.`);
 
   async function novoPix() {
@@ -84,16 +82,13 @@ export function PedidoAcompanhar({ inicial, token, pixMin, lembreteMin }: Props)
           <span className="rotulo muted">Pedido {p.id}</span>
           <h1 className="display" style={{ fontSize: "var(--fs-h1)" }}>{titulo}</h1>
           {p.status === "pago" && (
-            <>
-              <p className="muted">
-                Pagamento aprovado. {temRevenda ? "Agora compramos a peça original na loja oficial. " : ""}Você recebe o rastreio em {p.cliente.email} quando postarmos.
-              </p>
-              <Brutto fala="Garantiu a sua. Agora é com a gente." tamanho={72} />
-            </>
+            <p className="muted">
+              Pagamento aprovado. {temRevenda ? "Agora compramos a peça original na loja oficial. " : ""}Você recebe o rastreio em {p.cliente.email} quando postarmos.
+            </p>
           )}
           {venceu && (
             <div style={{ display: "grid", gap: 12 }}>
-              <Brutto fala="O Pix venceu, mas o pedido tá guardado. Gera outro aqui que eu seguro." tamanho={72} />
+              <p className="muted">Gere um novo código para pagar este pedido.</p>
               <button className="btn btn--primario" onClick={novoPix} disabled={gerando}>
                 {gerando ? "Gerando…" : `Gerar novo Pix · ${brl(p.subtotalCentavos + p.freteCentavos - p.descontoPixCentavos)}`}
               </button>
@@ -122,7 +117,7 @@ export function PedidoAcompanhar({ inicial, token, pixMin, lembreteMin }: Props)
                 <div className="pix-tempo__trilho" aria-hidden>
                   <span style={{ width: `${Math.max(0, Math.min(100, (restaMs / (pixMin * 60_000)) * 100))}%` }} />
                 </div>
-                {urgente && <Brutto fala={`Corre: faltam ${minutos} min. Depois disso o Pix vence.`} tamanho={52} />}
+                {urgente && <p className="pix-tempo__aviso" role="status">O código Pix vence em breve.</p>}
               </div>
             )}
             <div className="pix">

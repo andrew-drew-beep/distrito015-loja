@@ -3,6 +3,7 @@ import { Contador } from "@/components/Contador";
 import { ListaEspera } from "@/components/ListaEspera";
 import { CardProduto } from "@/components/CardProduto";
 import { loja } from "@/lib/config";
+import { dropUltraPiloto } from "@/lib/drops";
 import { produtosVisiveis } from "@/lib/catalogo";
 import { Decodifica } from "@/components/Decodifica";
 import { TituloSecao } from "@/components/TituloSecao";
@@ -44,8 +45,7 @@ export default function Drop() {
             )}
           </div>
           <div className="hero__img">
-            <img src="/cenas/ultra-piloto.webp" alt="Teaser ULTRA Piloto com o Brutto" style={{ objectPosition: "50% 45%" }} />
-            <span className="marker hero__marker">Prepara o esquema.</span>
+            <img src={dropUltraPiloto.imagem} alt="Camiseta Gangster preta no cabide, vista de costas" width={511} height={864} />
           </div>
         </div>
       </section>

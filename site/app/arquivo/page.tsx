@@ -3,7 +3,6 @@ import Link from "next/link";
 import { catalogo } from "@/lib/catalogo";
 import { loja } from "@/lib/config";
 import { dropAtual, drops, dropsEncerrados, estadoDrop, type Drop } from "@/lib/drops";
-import { Brutto } from "@/components/Brutto";
 import { Decodifica } from "@/components/Decodifica";
 
 export const metadata: Metadata = { title: "Arquivo de drops", description: "Os drops da Distrito015 que já passaram." };
@@ -61,14 +60,8 @@ export default function Arquivo() {
           </div>
         ) : (
           <div className="arquivo-vazio">
-            <Brutto
-              tamanho={96}
-              fala={
-                <>
-                  Nenhum drop encerrado ainda. {proximo ? <>O primeiro é o <strong>{proximo.nome}</strong>.</> : null}
-                </>
-              }
-            />
+            <h2 className="display">Nenhum drop encerrado</h2>
+            {proximo && <p className="muted">O primeiro drop da Distrito015 é o {proximo.nome}.</p>}
             {proximo && (
               <Link className="btn btn--primario" href="/drop">
                 {estadoDrop(proximo) === "no-ar" ? "Tá no ar: ver drop" : "Entrar na lista do drop"}

@@ -137,11 +137,12 @@ export default async function Home(props: { searchParams: Promise<{ previa?: str
 
       <section className="secao" style={{ paddingTop: 0 }}>
         <div className="container manifesto">
-          <div className="manifesto__img revela-img">
-            <img src="/cenas/brutto.webp" alt="Brutto, o gnomo da Distrito015" loading="lazy" />
-          </div>
+          <figure className="manifesto__img manifesto__img--detalhe revela-img">
+            <img src="/editorial/gangster-estampa.webp" alt="Detalhe da estampa da Gangster sobre o tecido preto" width={511} height={1024} loading="lazy" />
+            <figcaption className="rotulo">Gangster · Linha ULTRA</figcaption>
+          </figure>
           <div className="manifesto__texto">
-            <span className="rotulo muted">Sobre a Distrito015</span>
+            <div className="manifesto__origem rotulo"><img src="/marca/coroa.png" alt="" /> Sorocaba · SP</div>
             <h2 className="display revela-linhas">
               <span className="revela-linhas__in">
                 <span className="linha">Mais que roupas.</span>
@@ -149,13 +150,8 @@ export default async function Home(props: { searchParams: Promise<{ previa?: str
               </span>
             </h2>
             <p className="muted revela">
-              Não é só sobre roupas. É sobre atitude, identidade e pertencimento. É a rua que nos veste, é a gente que faz acontecer.
+              A Distrito015 nasceu em Sorocaba. Nossa linha ULTRA começa com a Gangster, com assinatura no peito e arte em destaque nas costas.
             </p>
-            <ul className="manifesto__lista revela">
-              <li>Respeito é tudo</li>
-              <li>Sonhos, disciplina, resultados</li>
-              <li>Distrito 015: Sorocaba — SP</li>
-            </ul>
             <div>
               <Link href="/sobre" className="btn btn--secundario">Conheça a marca</Link>
             </div>
