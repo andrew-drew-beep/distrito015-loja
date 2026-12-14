@@ -16,6 +16,7 @@
 }
 
 .agendaLink > div { display: grid; gap: 2px; }
+.agenda .agendaLink { margin-top: 0; }
 .agendaLink strong { color: var(--texto); font-size: 16px; }
 .agendaLink span, .agendaLink svg { color: var(--azul-neon); }
 .agendaLink time, .agendaLink small { font-size: 12px; color: var(--texto-2); }
@@ -24,12 +25,18 @@
 .agenda :global(.contador) { font-size: clamp(20px, 4vw, 28px); max-width: none; }
 .agenda :global(.contador) > span { background: var(--grafite-2); padding: 6px 2px; }
 .agendaNoAr {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
   min-height: 128px;
   align-content: center;
   border-color: var(--azul-015);
   background: linear-gradient(104deg, #0d172f, #090a0e 82%);
+  box-shadow: inset 0 1px 0 rgb(129 170 255 / 22%), 0 0 22px rgb(5 66 244 / 15%);
 }
 .agendaNoAr .agendaLink small { color: var(--texto); }
+.agendaNoAr:focus-within, .agendaNoAr:hover { border-color: var(--azul-neon); }
+:global(html.hero-video:not(.hero-video-texto)) .agenda { visibility: hidden; }
 
 .hero {
   position: relative;
@@ -66,6 +73,16 @@
 .previaIn a { padding: 7px 10px; }
 
 @media (prefers-reduced-motion: no-preference) {
+  .agendaNoAr::after {
+    position: absolute;
+    inset: -40% auto -40% 0;
+    width: 29%;
+    content: "";
+    background: linear-gradient(90deg, transparent, rgb(121 171 255 / 14%), transparent);
+    pointer-events: none;
+    animation: reflexoDrop 1050ms var(--ease) 120ms both;
+  }
+  :global(html.hero-video:not(.hero-video-texto)) .agendaNoAr::after { animation-play-state: paused; }
   .arte img { animation: entraFoto 1100ms var(--ease) both; transform-origin: 70% center; }
   .conteudo > * { animation: entraTexto 500ms var(--ease) both; }
   .conteudo > :nth-child(2) { animation-delay: 160ms; }
@@ -74,6 +91,11 @@
 
 @keyframes entraFoto { from { transform: translateX(-1.8%) scale(1.08); } }
 @keyframes entraTexto { from { opacity: 0; transform: translateY(10px); } }
+@keyframes reflexoDrop {
+  from { opacity: 0; transform: translateX(-135%) skewX(-18deg); }
+  25% { opacity: 1; }
+  to { opacity: 0; transform: translateX(410%) skewX(-18deg); }
+}
 
 @media (max-width: 760px) {
   .hero { min-height: auto; }

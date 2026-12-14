@@ -5,7 +5,10 @@ import { usePathname, useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, useState, type ComponentProps, type ReactNode } from "react";
 import { estadoDrop, type PeriodoDrop } from "@/lib/calendario-drop";
 import type { ModoPreviaDrop } from "@/lib/previa-drop";
+import { IconeFechar, IconeSeta } from "./Icones";
 import styles from "./TransicaoDrop.module.css";
+
+type DropDaLoja = PeriodoDrop & { slug: string; nome: string };
 
 const ContextoDrop = createContext<{
   abrir: (href: string) => boolean;
@@ -18,12 +21,41 @@ export function useNavegacaoDrop() {
   return useContext(ContextoDrop);
 }
 
-export function TransicaoDrop({ periodos, children }: { periodos: PeriodoDrop[]; children: ReactNode }) {
+export function TransicaoDrop({ periodos, dropDePrevia, children }: {
+  periodos: DropDaLoja[]; dropDePrevia: string; children: ReactNode;
+}) {
   const router = useRouter();
   const caminho = usePathname();
   const [destino, setDestino] = useState<string | null>(null);
   const [simularNoAr, setSimularNoAr] = useState(false);
+  const [dropAtivo, setDropAtivo] = useState<DropDaLoja | undefined>();
   const chegou = destino !== null && caminho === "/drop";
+  const aviso = simularNoAr ? periodos.find((drop) => drop.slug === dropDePrevia) : dropAtivo;
+
+  useEffect(() => {
+    let timer: number;
+    function atualizar() {
+      window.clearTimeout(timer);
+      const agora = Date.now();
+      setDropAtivo(periodos.find((drop) => estadoDrop(drop, agora) === "no-ar"));
+      const proximasDatas = periodos.flatMap(({ inicio, fim, esgotado }) =>
+        esgotado ? [] : [Date.parse(inicio ?? ""), Date.parse(fim ?? "")]
+      );
+      const proximaMudanca = Math.min(...proximasDatas.filter((data) => data > agora));
+      if (Number.isFinite(proximaMudanca)) {
+        timer = window.setTimeout(atualizar, Math.min(proximaMudanca - agora, 86_400_000));
+      }
+    }
+
+    atualizar();
+    window.addEventListener("pageshow", atualizar);
+    document.addEventListener("visibilitychange", atualizar);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("pageshow", atualizar);
+      document.removeEventListener("visibilitychange", atualizar);
+    };
+  }, [periodos]);
 
   useEffect(() => {
     if (!destino || chegou) return;
@@ -50,6 +82,9 @@ export function TransicaoDrop({ periodos, children }: { periodos: PeriodoDrop[];
   return (
     <ContextoDrop.Provider value={{ abrir, dropNoAr: () => periodos.some((drop) => estadoDrop(drop) === "no-ar"), simularNoAr, setSimularNoAr }}>
       {children}
+      {aviso && caminho !== "/drop" && !caminho.startsWith("/admin") && (
+        <AvisoDrop key={`${aviso.slug}:${aviso.inicio}:${simularNoAr}`} drop={aviso} previa={simularNoAr} />
+      )}
       {destino && (
         <div aria-hidden="true" className={styles.cortina} data-transicao-drop={chegou ? "abrindo" : "cobrindo"}>
           <div className={`${styles.painel} ${chegou ? styles.abre : styles.cobre}`}>
@@ -58,6 +93,38 @@ export function TransicaoDrop({ periodos, children }: { periodos: PeriodoDrop[];
         </div>
       )}
     </ContextoDrop.Provider>
+  );
+}
+
+function AvisoDrop({ drop, previa }: { drop: DropDaLoja; previa: boolean }) {
+  const chave = previa ? `d015-drop-aviso:previa:${drop.slug}` : `d015-drop-aviso:${drop.slug}:${drop.inicio}`;
+  const [fechado, setFechado] = useState(true);
+
+  useEffect(() => {
+    try { setFechado(sessionStorage.getItem(chave) === "1"); }
+    catch { setFechado(false); }
+  }, [chave]);
+
+  function fechar() {
+    setFechado(true);
+    try { sessionStorage.setItem(chave, "1"); } catch { /* A sessão atual mantém o aviso fechado. */ }
+  }
+
+  if (fechado) return null;
+
+  return (
+    <aside className={styles.aviso} aria-label="Aviso do drop">
+      <LinkDrop className={styles.avisoLink} previa={previa ? "drop" : undefined}>
+        <div>
+          <span className="rotulo">Drop no ar</span>
+          <strong>{drop.nome}</strong>
+        </div>
+        <IconeSeta size={16} />
+      </LinkDrop>
+      <button type="button" className="icone-btn" onClick={fechar} aria-label="Dispensar aviso do drop">
+        <IconeFechar size={16} />
+      </button>
+    </aside>
   );
 }
 

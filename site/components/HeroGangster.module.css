@@ -15,14 +15,36 @@
   inset: 0 0 0 auto;
   display: block;
   width: min(100%, calc(var(--altura-hero) * 1.86));
+  /* Foto e vídeo de abertura ocupam a mesma célula: o vídeo termina exatamente sobre a foto. */
+  display: grid;
+  grid-template: 100% / 100%;
 }
 
-.imagem img {
+.imagem picture { display: contents; }
+
+.imagem img,
+.video {
+  grid-area: 1 / 1;
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: right 12%;
 }
+
+/* ---------- Abertura em vídeo (a cada carregamento da página) ----------
+   O <html> recebe "hero-video" antes de a foto ser desenhada (script no próprio hero).
+   Enquanto o vídeo roda, a foto fica escondida embaixo; o 1º quadro aparece na hora como fundo do vídeo.
+   "hero-video-texto": último segundo, o texto entra. "hero-video-fim": o vídeo some sobre a foto idêntica. */
+.video { display: none; }
+
+:global(html.hero-video) .video {
+  display: block;
+  background: url("/cenas/hero-abertura-poster.webp") right 12% / cover no-repeat;
+  transition: opacity 350ms var(--ease);
+}
+:global(html.hero-video) .imagem img { visibility: hidden; animation: none; }
+:global(html.hero-video.hero-video-fim) .imagem img { visibility: visible; }
+:global(html.hero-video.hero-video-fim) .video { opacity: 0; pointer-events: none; }
 
 .imagem::after {
   content: "";
@@ -47,7 +69,7 @@
   line-height: 0.91;
 }
 
-.conteudo > a { margin-top: 6px; }
+.conteudo a { margin-top: 6px; }
 
 /* Cada linha do título sobe de dentro da própria máscara. */
 .linha {
@@ -81,6 +103,15 @@
   }
 }
 
+/* Durante o vídeo o texto espera parado no ponto de partida e entra no último segundo. */
+@media (prefers-reduced-motion: no-preference) {
+  :global(html.hero-video:not(.hero-video-texto)) .conteudo > p,
+  :global(html.hero-video:not(.hero-video-texto)) .linha > span,
+  :global(html.hero-video:not(.hero-video-texto)) .conteudo > a {
+    animation-play-state: paused;
+  }
+}
+
 @keyframes fotoAssenta {
   from { opacity: 0.3; transform: scale(1.07); }
 }
@@ -102,12 +133,17 @@
     padding-top: var(--header);
   }
 
-  .imagem img {
+  .imagem img,
+  .video {
     width: auto;
     margin-inline: auto;
     object-fit: contain;
     object-position: center top;
     mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  }
+
+  :global(html.hero-video) .video {
+    background: url("/cenas/hero-abertura-poster-mobile.webp") center top / contain no-repeat;
   }
 
   .imagem::after {

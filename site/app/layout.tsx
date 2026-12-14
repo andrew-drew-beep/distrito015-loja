@@ -8,7 +8,7 @@ import { SacolaProvider, type Regras, type ResumoCatalogo } from "@/components/S
 import { Origem } from "@/components/Origem";
 import { produtosVisiveis } from "@/lib/catalogo";
 import { freteReal, loja, pagamentoReal } from "@/lib/config";
-import { drops } from "@/lib/drops";
+import { drops, dropUltraPiloto } from "@/lib/drops";
 import { TransicaoDrop } from "@/components/TransicaoDrop";
 
 export const metadata: Metadata = {
@@ -51,11 +51,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   ];
 
   const demo = loja.modo === "demo";
-  const periodos = drops.map(({ inicio, fim, esgotado }) => ({ inicio, fim, esgotado }));
+  const periodos = drops.map(({ slug, nome, inicio, fim, esgotado }) => ({ slug, nome, inicio, fim, esgotado }));
   const pendentes = [!pagamentoReal() && "pagamento simulado", !freteReal() && "frete de teste"].filter(Boolean);
 
   return (
-    <html lang="pt-BR">
+    // O vídeo de abertura marca o <html> antes da hidratação.
+    <html lang="pt-BR" suppressHydrationWarning>
       <body>
         {demo && (
           <div className="faixa-demo">
@@ -63,7 +64,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </div>
         )}
         <SacolaProvider catalogo={resumo} regras={regras}>
-          <TransicaoDrop periodos={periodos}>
+          <TransicaoDrop periodos={periodos} dropDePrevia={dropUltraPiloto.slug}>
             <div className="anuncio rotulo" aria-label="Avisos">
               <div className="anuncio__trilho">
                 {[...avisos, ...avisos].map((a, i) => (

@@ -28,8 +28,46 @@
 .cobre { animation: dropCobre 230ms cubic-bezier(0.25, 0.7, 0.3, 1) both; }
 .abre { animation: dropAbre 360ms cubic-bezier(0.55, 0, 0.3, 1) both; }
 
+.aviso {
+  position: fixed;
+  z-index: 38;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  width: min(310px, calc(100% - 32px));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px;
+  padding: 6px;
+  border: 1px solid rgb(77 134 255 / 30%);
+  border-inline-start: 2px solid var(--azul-neon);
+  background: linear-gradient(112deg, #111b32, #090a0f 76%);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 40%);
+}
+
+.avisoLink {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 5px 8px;
+}
+
+.avisoLink div { display: grid; gap: 2px; }
+.avisoLink span, .avisoLink svg { color: var(--azul-neon); }
+.avisoLink strong { font-size: 15px; }
+.avisoLink:hover strong { text-decoration: underline; }
+
+:global(html.hero-video:not(.hero-video-texto):has(#hero-gangster-titulo)) .aviso { visibility: hidden; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .aviso { animation: mostraAviso 240ms var(--ease) both; }
+  :global(html.hero-video:not(.hero-video-texto):has(#hero-gangster-titulo)) .aviso { animation-play-state: paused; }
+}
+
 @keyframes dropCobre { from { transform: translateX(calc(-1 * var(--percurso))) skewX(-12deg); } }
 @keyframes dropAbre { to { transform: translateX(var(--percurso)) skewX(-12deg); } }
+@keyframes mostraAviso { from { opacity: 0; transform: translateY(8px); } }
 
 @media (max-width: 760px) {
   .painel { --percurso: calc(140vw + 12vh); inset-inline: -30%; }
