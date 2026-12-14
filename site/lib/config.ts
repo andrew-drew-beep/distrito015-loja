@@ -1,0 +1,59 @@
+// Configuração da loja. Tudo que depende do cliente vem de variável de ambiente.
+// Campo vazio = "dado ainda não disponível": a interface esconde ou sinaliza, nunca inventa.
+
+const env = (k: string) => {
+  const v = process.env[k];
+  return v && v.trim() !== "" ? v.trim() : null;
+};
+
+export const loja = {
+  nome: "Distrito015",
+  cidade: "Sorocaba — SP",
+  // "demo": catálogo completo, preços/frete de teste e pagamento simulado se faltarem chaves.
+  // "producao": exige chaves reais e esconde peças de revenda sem referência oficial.
+  modo: (env("LOJA_MODO") ?? "demo") as "demo" | "producao",
+  siteUrl: env("NEXT_PUBLIC_SITE_URL") ?? "http://localhost:3000",
+
+  // Decreto 7.962/2013, art. 2º — obrigatórios no rodapé
+  razaoSocial: env("LOJA_RAZAO_SOCIAL"),
+  documento: env("LOJA_CNPJ_CPF"),
+  endereco: env("LOJA_ENDERECO"),
+  email: env("LOJA_EMAIL"),
+  telefone: env("LOJA_TELEFONE"),
+  whatsapp: env("NEXT_PUBLIC_WHATSAPP"), // só dígitos, com DDI: 5515999999999
+  instagram: env("NEXT_PUBLIC_INSTAGRAM"), // usuário sem @
+
+  // Condições comerciais (vazias até o cliente definir)
+  parcelasSemJuros: env("PARCELAS_SEM_JUROS") ? Number(env("PARCELAS_SEM_JUROS")) : null,
+  maxParcelas: env("MAX_PARCELAS") ? Number(env("MAX_PARCELAS")) : 12,
+  pixExpiraMin: env("PIX_EXPIRA_MIN") ? Number(env("PIX_EXPIRA_MIN")) : 30,
+
+  // Drop ULTRA — Piloto (ISO 8601 com fuso, ex.: 2027-01-20T20:00:00-03:00)
+  dropData: env("NEXT_PUBLIC_DROP_DATA"),
+
+  avisoMarcas:
+    "Nike, Adidas, Supreme, NBA e demais marcas citadas pertencem aos seus titulares. " +
+    "A Distrito015 revende peças originais adquiridas em canais oficiais e não é afiliada a essas marcas.",
+};
+
+export const integracoes = {
+  mpPublicKey: env("NEXT_PUBLIC_MP_PUBLIC_KEY"),
+  mpAccessToken: env("MP_ACCESS_TOKEN"),
+  mpWebhookSecret: env("MP_WEBHOOK_SECRET"),
+  supabaseUrl: env("SUPABASE_URL"),
+  supabaseServiceKey: env("SUPABASE_SERVICE_ROLE_KEY"),
+  melhorEnvioToken: env("MELHOR_ENVIO_TOKEN"),
+  melhorEnvioSandbox: env("MELHOR_ENVIO_SANDBOX") === "1",
+  cepOrigem: env("CEP_ORIGEM"),
+  resendKey: env("RESEND_API_KEY"),
+  emailRemetente: env("EMAIL_REMETENTE"), // ex.: "Distrito015 <pedidos@distrito015.com.br>"
+  emailLojista: env("EMAIL_LOJISTA"),
+  adminSenha: env("ADMIN_SENHA"),
+  adminSegredo: env("ADMIN_SEGREDO") ?? env("ADMIN_SENHA"),
+};
+
+export const pagamentoReal = () => Boolean(integracoes.mpAccessToken && integracoes.mpPublicKey);
+export const freteReal = () => Boolean(integracoes.melhorEnvioToken && integracoes.cepOrigem);
+
+export const waLink = (texto: string) =>
+  loja.whatsapp ? `https://wa.me/${loja.whatsapp}?text=${encodeURIComponent(texto)}` : null;
