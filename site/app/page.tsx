@@ -138,7 +138,7 @@ export default async function Home(props: { searchParams: Promise<{ previa?: str
       <section className="secao" style={{ paddingTop: 0 }}>
         <div className="container manifesto">
           <figure className="manifesto__img manifesto__img--detalhe revela-img">
-            <img src="/produtos/gangster/arte-costas.webp" alt="Detalhe da arte nas costas da camiseta Gangster" loading="lazy" />
+            <img src="/editorial/gangster-estampa.webp" alt="Detalhe da estampa da Gangster sobre o tecido preto" width={511} height={1024} loading="lazy" />
             <figcaption className="rotulo">Gangster · Linha ULTRA</figcaption>
           </figure>
           <div className="manifesto__texto">

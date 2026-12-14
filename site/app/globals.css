@@ -146,7 +146,7 @@ body:has(#hero-gangster-titulo) .header__nav a { color: var(--texto); }
 .hero__sub { margin: 24px 0 32px; max-width: 440px; color: var(--texto-2); font-size: 17px; }
 .hero__ctas { display: flex; gap: 12px; flex-wrap: wrap; }
 .hero__img { position: relative; align-self: stretch; }
-.hero__img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; padding: clamp(16px, 4vw, 48px); }
+.hero__img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; padding: clamp(0px, 2vw, 24px); }
 .hero__brilho { position: absolute; left: -10%; top: 20%; width: 60%; height: 60%; background: radial-gradient(closest-side, rgba(5, 66, 244, 0.28), transparent); filter: blur(20px); animation: pulso 4s var(--ease) infinite alternate; pointer-events: none; }
 .hero__local { position: absolute; left: var(--pad); bottom: 20px; color: var(--texto-3); z-index: 2; }
 @keyframes pulso { from { opacity: 0.55; } to { opacity: 1; } }
@@ -215,8 +215,7 @@ body:has(#hero-gangster-titulo) .header__nav a { color: var(--texto); }
 .manifesto { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(24px, 5vw, 72px); align-items: center; }
 .manifesto__img { position: relative; margin: 0; aspect-ratio: 5 / 4; border: 1px solid var(--linha); overflow: clip; background: radial-gradient(ellipse at 50% 32%, #17223e, var(--grafite) 73%); }
 .manifesto__img img { width: 100%; height: 100%; object-fit: cover; }
-.manifesto__img--detalhe img { object-position: center 37%; }
-.manifesto__img--peca img { object-fit: contain; padding: 16px 20px 40px; }
+.manifesto__img--detalhe img { object-position: center 32%; }
 .manifesto__img figcaption { position: absolute; inset: auto 0 0; padding: 26px 18px 15px; color: var(--texto); background: linear-gradient(transparent, rgb(5 5 7 / 95%)); }
 .manifesto__origem { display: flex; align-items: center; gap: 12px; color: var(--texto-2); }
 .manifesto__origem img { width: 22px; height: auto; }
@@ -571,8 +570,8 @@ body:has(#hero-gangster-titulo) .header__nav a { color: var(--texto); }
 .arquivo { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 20px; }
 .drop-arq { display: grid; border: 1px solid var(--linha); background: var(--grafite); }
 .drop-arq__img { position: relative; aspect-ratio: 4 / 5; overflow: clip; }
-.drop-arq__img img { width: 100%; height: 100%; object-fit: contain; padding: 16px; filter: grayscale(1) brightness(0.5); transition: filter 500ms var(--ease); }
-.drop-arq:hover .drop-arq__img img { filter: grayscale(0.4) brightness(0.68); }
+.drop-arq__img img { width: 100%; height: 100%; object-fit: contain; filter: grayscale(0.35) brightness(0.78); transition: filter 500ms var(--ease); }
+.drop-arq:hover .drop-arq__img img { filter: none; }
 .drop-arq__carimbo { position: absolute; left: 50%; top: 50%; translate: -50% -50%; rotate: -12deg; white-space: nowrap; font-size: clamp(28px, 4vw, 40px); letter-spacing: 0.06em; color: var(--erro); border: 3px solid var(--erro); padding: 6px 14px; }
 .drop-arq__carimbo .decodifica__r { color: inherit; }
 .drop-arq__info { display: grid; gap: 10px; padding: 16px; }

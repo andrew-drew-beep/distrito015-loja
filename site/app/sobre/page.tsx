@@ -8,9 +8,9 @@ export default function Sobre() {
     <div className="container">
       <section className="secao" style={{ paddingTop: 48 }}>
         <div className="manifesto">
-          <figure className="manifesto__img manifesto__img--peca">
-            <img src="/produtos/gangster/costas.webp" alt="Camiseta Gangster preta, vista de costas" />
-            <figcaption className="rotulo">Gangster · Linha ULTRA</figcaption>
+          <figure className="manifesto__img">
+            <img src="/editorial/gangster-bastidores.webp" alt="Uma mão ajusta a manga da Gangster ao lado de fotos da campanha" width={1200} height={900} />
+            <figcaption className="rotulo">Bastidores · Linha ULTRA</figcaption>
           </figure>
           <div className="manifesto__texto">
             <div className="manifesto__origem rotulo"><img src="/marca/coroa.png" alt="" /> Sorocaba · SP</div>
