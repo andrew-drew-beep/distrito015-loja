@@ -1,5 +1,5 @@
 .hero {
-  --altura-hero: clamp(490px, min(55vw, calc(100svh - var(--header) - var(--anuncio))), 840px);
+  --altura-hero: clamp(490px, min(55vw, 100svh), 840px);
   position: relative;
   isolation: isolate;
   display: grid;
@@ -36,7 +36,7 @@
   display: grid;
   justify-items: start;
   gap: 22px;
-  padding-block: 64px;
+  padding-block: calc(48px + var(--header)) 48px;
 }
 
 .conteudo p { color: var(--texto-2); }
@@ -56,7 +56,8 @@
     position: relative;
     inset: auto;
     width: 100%;
-    height: clamp(318px, 107vw, 500px);
+    height: calc(var(--header) + clamp(318px, 107vw, 500px));
+    padding-top: var(--header);
   }
 
   .imagem img {
