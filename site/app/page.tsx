@@ -6,6 +6,7 @@ import { CardProduto } from "@/components/CardProduto";
 import { ListaEspera } from "@/components/ListaEspera";
 import { DuasPortas } from "@/components/DuasPortas";
 import { Decodifica } from "@/components/Decodifica";
+import { HeroGangster } from "@/components/HeroGangster";
 import { TituloSecao } from "@/components/TituloSecao";
 import { IconeCadeado, IconeCaminhao, IconePix, IconeSeta, IconeTroca } from "@/components/Icones";
 import { brl } from "@/lib/formato";
@@ -90,24 +91,29 @@ export default async function Home(props: { searchParams: Promise<{ previa?: str
   }
 
   // ---------- Dia comum ----------
+  const gangster = produtos.find((p) => p.slug === "gangster");
   return (
     <>
-      <section className="intro">
-        <div className="container intro__in">
-          <h1 className="display intro__titulo revela-linhas">
-            <span className="revela-linhas__in">
-              <span className="linha">Da rua,</span>
-              <span className="linha">
-                pra <em>rua.</em>
+      {gangster ? (
+        <HeroGangster href={`/produto/${gangster.slug}`} />
+      ) : (
+        <section className="intro">
+          <div className="container intro__in">
+            <h1 className="display intro__titulo revela-linhas">
+              <span className="revela-linhas__in">
+                <span className="linha">Da rua,</span>
+                <span className="linha">
+                  pra <em>rua.</em>
+                </span>
               </span>
-            </span>
-          </h1>
-          <div className="intro__lado">
-            <p className="muted">Streetwear de Sorocaba — SP. Duas portas: a nossa linha e os originais que a rua veste.</p>
-            <span className="marker intro__marker">Mais que roupas, é um movimento.</span>
+            </h1>
+            <div className="intro__lado">
+              <p className="muted">Streetwear de Sorocaba — SP. Duas portas: a nossa linha e os originais que a rua veste.</p>
+              <span className="marker intro__marker">Mais que roupas, é um movimento.</span>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       <DuasPortas produtos={produtos} />
 
