@@ -6,10 +6,37 @@ import type { ItemSacola, OpcaoFrete } from "./tipos";
 
 export class ErroFrete extends Error {}
 
-/** Cotação de frete. Melhor Envio quando configurado; opção de teste (R$ 0) no modo demo. */
+/** Sorocaba-SP: CEP 18000-001 a 18109-999 (faixa dos Correios). */
+export const cepEmSorocaba = (cep: string) => {
+  const n = Number(soDigitos(cep));
+  return soDigitos(cep).length === 8 && n >= 18000001 && n <= 18109999;
+};
+
+/** Entrega própria em Sorocaba, no mesmo dia, com taxa fixa. */
+function entregaLocal(itens: ItemSacola[], valorCentavos: number): OpcaoFrete[] {
+  const taxa = loja.entregaLocalTaxaCentavos;
+  if (taxa === null && loja.modo === "producao") throw new ErroFrete("Taxa de entrega não configurada (TAXA_ENTREGA_LOCAL).");
+  const encomenda = itens.some((i) => catalogo.find((c) => c.slug === i.slug)?.tipo === "revenda");
+  return aplicarFreteGratis(
+    [{
+      id: "sorocaba-mesmo-dia",
+      nome: "Entrega em Sorocaba",
+      empresa: "",
+      precoCentavos: taxa ?? 0,
+      prazoDias: null,
+      prazoTexto: encomenda ? "No mesmo dia em que a peça chegar até nós" : "Entrega no mesmo dia",
+      taxaPendente: taxa === null,
+      teste: false,
+    }],
+    valorCentavos
+  );
+}
+
+/** Cotação de frete. Sorocaba: entrega no mesmo dia. Fora: Melhor Envio quando configurado; opção de teste no modo demo. */
 export async function cotarFrete(cepDestino: string, itens: ItemSacola[], valorCentavos: number): Promise<OpcaoFrete[]> {
   const cep = soDigitos(cepDestino);
   if (cep.length !== 8) throw new ErroFrete("CEP inválido.");
+  if (cepEmSorocaba(cep)) return entregaLocal(itens, valorCentavos);
 
   if (!freteReal()) {
     if (loja.modo === "producao") throw new ErroFrete("Frete não configurado (MELHOR_ENVIO_TOKEN / CEP_ORIGEM).");
@@ -80,7 +107,7 @@ export async function cotarFrete(cepDestino: string, itens: ItemSacola[], valorC
 /** Acima do mínimo, a opção mais barata sai de graça; as mais rápidas continuam pagas. */
 function aplicarFreteGratis(opcoes: OpcaoFrete[], subtotalCentavos: number): OpcaoFrete[] {
   const min = loja.freteGratisMinCentavos;
-  if (!min || subtotalCentavos < min || opcoes.length === 0) return opcoes;
+  if (!min || subtotalCentavos < min || opcoes.length === 0 || opcoes[0].taxaPendente) return opcoes;
   const [primeira, ...resto] = opcoes;
   return [{ ...primeira, precoOriginalCentavos: primeira.precoCentavos, precoCentavos: 0, gratis: true }, ...resto];
 }

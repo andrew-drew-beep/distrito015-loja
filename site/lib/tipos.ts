@@ -41,6 +41,8 @@ export type OpcaoFrete = {
   empresa: string;
   precoCentavos: number;
   prazoDias: number | null;
+  prazoTexto?: string; // prazo que não é em dias úteis (ex.: entrega no mesmo dia)
+  taxaPendente?: boolean; // taxa ainda não informada pela marca
   teste: boolean;
   gratis?: boolean; // frete grátis aplicado pelo valor mínimo
   precoOriginalCentavos?: number;

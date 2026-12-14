@@ -39,11 +39,13 @@ export function Rodape() {
             <h3 className="rotulo">Contato</h3>
             <ul>
               <li>{loja.email ?? <Preencher campo="E-mail" />}</li>
-              <li>{loja.telefone ?? <Preencher campo="Telefone" />}</li>
+              <li>
+                {loja.telefone ? (wa ? <a href={wa} target="_blank" rel="noopener">{loja.telefone} · WhatsApp</a> : loja.telefone) : <Preencher campo="Telefone" />}
+              </li>
               {loja.instagram && (
                 <li><a href={`https://instagram.com/${loja.instagram}`} target="_blank" rel="noopener">@{loja.instagram}</a></li>
               )}
-              <li>{loja.cidade}</li>
+              <li>{loja.cidade} · entrega no mesmo dia na cidade</li>
             </ul>
           </div>
         </div>

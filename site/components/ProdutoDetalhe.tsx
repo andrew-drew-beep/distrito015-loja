@@ -110,7 +110,7 @@ export function ProdutoDetalhe({ p, demo, parcelasSemJuros, descontoPixPct, desc
             <span className="fraco" style={{ fontSize: 14 }}>
               {parcelasSemJuros && parcelasSemJuros > 1
                 ? `Ou até ${parcelasSemJuros}x de ${brl(Math.ceil(p.precoCentavos / parcelasSemJuros))} sem juros no cartão`
-                : "Ou no cartão, com parcelamento no checkout"}
+                : "Ou no cartão, à vista"}
             </span>
           </div>
         )}
@@ -356,10 +356,14 @@ function FreteCalc({ slug, cor, tamanho }: { slug: string; cor: string; tamanho:
               <span>
                 {o.nome}
                 {o.empresa && !o.teste ? ` · ${o.empresa}` : ""}
-                {o.prazoDias ? ` · ${o.prazoDias} dias úteis` : ""}
+                {o.prazoTexto ? ` · ${o.prazoTexto}` : o.prazoDias ? ` · ${o.prazoDias} dias úteis` : ""}
                 {o.teste && <span className="teste" style={{ marginLeft: 8 }}>TESTE</span>}
               </span>
-              <strong className="mono" style={{ color: "var(--texto)" }}>{o.precoCentavos === 0 ? "R$ 0,00" : brl(o.precoCentavos)}</strong>
+              {o.taxaPendente ? (
+                <span className="preencher">taxa a confirmar</span>
+              ) : (
+                <strong className="mono" style={{ color: "var(--texto)" }}>{o.precoCentavos === 0 ? "R$ 0,00" : brl(o.precoCentavos)}</strong>
+              )}
             </li>
           ))}
         </ul>

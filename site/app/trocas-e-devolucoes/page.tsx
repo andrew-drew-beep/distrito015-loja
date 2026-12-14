@@ -21,8 +21,13 @@ export default function Trocas() {
 
         <h2>Troca de tamanho</h2>
         <p>
-          Prazo para pedir troca: <P c="dado ainda não disponível — definir com a marca" />. Frete da troca: <P c="regra a definir" />.
-          A peça precisa voltar sem uso, com etiqueta.
+          O estoque é pequeno, então a troca de tamanho depende de termos o tamanho que você precisa. Chame a gente no WhatsApp antes de
+          devolver a peça: se o tamanho estiver disponível, fazemos a troca; se não, você pode desistir da compra dentro dos 7 dias e
+          devolvemos o valor.
+        </p>
+        <p>
+          A peça precisa voltar sem uso, com etiqueta. Prazo para pedir troca: <P c="dado ainda não disponível — definir com a marca" />.
+          Frete da troca: <P c="regra a definir" />.
         </p>
         <p>Em peças originais sob encomenda, a troca depende de a loja oficial ainda ter o tamanho. Se não tiver, devolvemos o valor.</p>
 

@@ -205,7 +205,7 @@ export function Checkout({ pagamentoReal, publicKey, maxParcelas }: Props) {
                   <span>
                     <strong style={{ display: "block" }}>{o.nome}{o.empresa && !o.teste ? ` · ${o.empresa}` : ""}</strong>
                     <span className="fraco" style={{ fontSize: 13 }}>
-                      {o.prazoDias ? `${o.prazoDias} dias úteis após a postagem` : "Prazo informado na confirmação"}
+                      {o.prazoTexto ?? (o.prazoDias ? `${o.prazoDias} dias úteis após a postagem` : "Prazo informado na confirmação")}
                     </span>
                   </span>
                 </span>
@@ -215,6 +215,8 @@ export function Checkout({ pagamentoReal, publicKey, maxParcelas }: Props) {
                       <strong style={{ color: "var(--sucesso)" }}>Grátis</strong>
                       {o.precoOriginalCentavos ? <s className="fraco mono" style={{ fontSize: 12 }}>{brl(o.precoOriginalCentavos)}</s> : null}
                     </span>
+                  ) : o.taxaPendente ? (
+                    <span className="preencher">taxa a confirmar</span>
                   ) : (
                     <strong className="mono">{brl(o.precoCentavos)}</strong>
                   )}
@@ -265,7 +267,7 @@ export function Checkout({ pagamentoReal, publicKey, maxParcelas }: Props) {
                 <IconeCartao />
                 <span className="metodo-op__txt">
                   <strong>Cartão de crédito</strong>
-                  <small>Em até {maxParcelas}x</small>
+                  <small>{maxParcelas > 1 ? `Em até ${maxParcelas}x` : "À vista"}</small>
                 </span>
                 <span className="metodo-op__valor">
                   <strong className="mono">{brl(totalCartao)}</strong>
@@ -317,7 +319,7 @@ export function Checkout({ pagamentoReal, publicKey, maxParcelas }: Props) {
         <div className="linha-total"><span>Subtotal</span><span className="mono">{brl(s.subtotalCentavos)}</span></div>
         <div className="linha-total">
           <span>Frete</span>
-          <span className="mono">{frete ? (frete.gratis ? "Grátis" : brl(frete.precoCentavos)) : "—"}</span>
+          <span className="mono">{frete ? (frete.gratis ? "Grátis" : frete.taxaPendente ? "a confirmar" : brl(frete.precoCentavos)) : "—"}</span>
         </div>
         {metodo === "pix" && descontoPix > 0 && (
           <div className="linha-total linha-pix"><span>Desconto no Pix</span><span className="mono">−{brl(descontoPix)}</span></div>
@@ -331,7 +333,7 @@ export function Checkout({ pagamentoReal, publicKey, maxParcelas }: Props) {
         )}
         <div style={{ display: "flex", gap: 14, color: "var(--texto-3)", fontSize: 12, alignItems: "center" }}>
           <span style={{ display: "inline-flex", gap: 6, alignItems: "center" }}><IconePix size={16} /> Pix</span>
-          <span style={{ display: "inline-flex", gap: 6, alignItems: "center" }}><IconeCartao size={16} /> Cartão em até {maxParcelas}x</span>
+          <span style={{ display: "inline-flex", gap: 6, alignItems: "center" }}><IconeCartao size={16} /> {maxParcelas > 1 ? `Cartão em até ${maxParcelas}x` : "Cartão à vista"}</span>
         </div>
         {temTeste && <span className="teste">PEDIDO COM VALORES DE TESTE</span>}
       </aside>

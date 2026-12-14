@@ -15,7 +15,7 @@ type Props = {
   enviar: (formData: Record<string, unknown>) => Promise<void>;
 };
 
-/** Payment Brick do Mercado Pago: Pix (QR no site) ou cartão com parcelamento, sem sair da loja. */
+/** Payment Brick do Mercado Pago: Pix (QR no site) ou cartão (à vista enquanto maxParcelas = 1), sem sair da loja. */
 export default function PagamentoMP({ publicKey, totalCentavos, email, maxParcelas, metodo, enviar }: Props) {
   if (!iniciado) {
     initMercadoPago(publicKey, { locale: "pt-BR" });

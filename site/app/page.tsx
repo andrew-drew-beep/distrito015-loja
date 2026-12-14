@@ -55,15 +55,15 @@ export default async function Home(props: { searchParams: Promise<{ previa?: str
         <div className="beneficio">
           <IconeCaminhao />
           <div>
-            <strong>{freteGratisReal ? `Frete grátis acima de ${brl(loja.freteGratisMinCentavos!)}` : "Frete na hora"}</strong>
-            <span>Calcule pelo CEP no produto</span>
+            <strong>{freteGratisReal ? `Frete grátis acima de ${brl(loja.freteGratisMinCentavos!)}` : "Entrega no mesmo dia"}</strong>
+            <span>{freteGratisReal ? "Calcule pelo CEP no produto" : "Em Sorocaba · calcule pelo CEP"}</span>
           </div>
         </div>
         <div className="beneficio">
           <IconeTroca />
           <div>
-            <strong>Troca em 7 dias</strong>
-            <span>Não serviu? A gente resolve</span>
+            <strong>Devolução em 7 dias</strong>
+            <span>Troca de tamanho conforme estoque</span>
           </div>
         </div>
       </div>

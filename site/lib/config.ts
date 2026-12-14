@@ -20,13 +20,15 @@ export const loja = {
   documento: env("LOJA_CNPJ_CPF"),
   endereco: env("LOJA_ENDERECO"),
   email: env("LOJA_EMAIL"),
-  telefone: env("LOJA_TELEFONE"),
-  whatsapp: env("NEXT_PUBLIC_WHATSAPP"), // só dígitos, com DDI: 5515999999999
-  instagram: env("NEXT_PUBLIC_INSTAGRAM"), // usuário sem @
+  // Contato informado pela marca (dez/2026). A variável de ambiente, se existir, tem prioridade.
+  telefone: env("LOJA_TELEFONE") ?? "(15) 99190-1931",
+  whatsapp: env("NEXT_PUBLIC_WHATSAPP") ?? "5515991901931", // só dígitos, com DDI
+  instagram: env("NEXT_PUBLIC_INSTAGRAM") ?? "distrito015", // usuário sem @
 
   // Condições comerciais (vazias até o cliente definir)
   parcelasSemJuros: env("PARCELAS_SEM_JUROS") ? Number(env("PARCELAS_SEM_JUROS")) : null,
-  maxParcelas: env("MAX_PARCELAS") ? Number(env("MAX_PARCELAS")) : 12,
+  // Sem parcelamento por enquanto (decisão da marca): cartão só à vista. MAX_PARCELAS libera depois.
+  maxParcelas: env("MAX_PARCELAS") ? Number(env("MAX_PARCELAS")) : 1,
   pixExpiraMin: env("PIX_EXPIRA_MIN") ? Number(env("PIX_EXPIRA_MIN")) : 30,
   // Lembrete por e-mail quando faltar este tempo para o Pix vencer.
   pixLembreteMin: env("PIX_LEMBRETE_MIN") ? Number(env("PIX_LEMBRETE_MIN")) : 10,
@@ -46,6 +48,10 @@ export const loja = {
       : null,
   freteGratisTeste: !env("FRETE_GRATIS_MIN"),
 
+  // Entrega no mesmo dia em Sorocaba (CEP 18000-001 a 18109-999), com taxa fixa.
+  // TAXA_ENTREGA_LOCAL em reais. Vazia = "taxa a confirmar" no modo demo; em produção bloqueia o checkout.
+  entregaLocalTaxaCentavos: env("TAXA_ENTREGA_LOCAL") ? Math.round(Number(env("TAXA_ENTREGA_LOCAL")) * 100) : null,
+
   // Drop ULTRA — Piloto (ISO 8601 com fuso, ex.: 2027-01-20T20:00:00-03:00)
   dropData: env("NEXT_PUBLIC_DROP_DATA"),
 
@@ -62,7 +68,7 @@ export const integracoes = {
   supabaseServiceKey: env("SUPABASE_SERVICE_ROLE_KEY"),
   melhorEnvioToken: env("MELHOR_ENVIO_TOKEN"),
   melhorEnvioSandbox: env("MELHOR_ENVIO_SANDBOX") === "1",
-  cepOrigem: env("CEP_ORIGEM"),
+  cepOrigem: env("CEP_ORIGEM") ?? "18086000",
   resendKey: env("RESEND_API_KEY"),
   emailRemetente: env("EMAIL_REMETENTE"), // ex.: "Distrito015 <pedidos@distrito015.com.br>"
   emailLojista: env("EMAIL_LOJISTA"),

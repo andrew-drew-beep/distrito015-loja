@@ -15,7 +15,11 @@ export default function ComoFunciona() {
           <li>A peça chega até nós, conferimos e postamos. O rastreio vai para o seu e-mail.</li>
         </ul>
         <h2>Prazo</h2>
-        <p>Cada produto mostra o prazo de postagem na própria página. O prazo do frete é somado depois da postagem.</p>
+        <p>
+          <strong>Em Sorocaba, a entrega é no mesmo dia</strong>, com taxa de entrega. Nas peças originais sob encomenda, entregamos no mesmo
+          dia em que a peça chega até nós.
+        </p>
+        <p>Fora de Sorocaba, cada produto mostra o prazo de postagem na própria página, e o prazo do frete é somado depois da postagem.</p>
         <h2>Se a peça acabar na loja oficial</h2>
         <p>Avisamos você e devolvemos 100% do valor pago, incluindo o frete, pelo mesmo meio de pagamento.</p>
         <h2>Autenticidade</h2>
