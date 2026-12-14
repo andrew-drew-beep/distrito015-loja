@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { Produto } from "@/lib/catalogo";
+import { revendaEmValidacao, type Produto } from "@/lib/catalogo";
 import { Decodifica } from "./Decodifica";
 import { IconeSeta } from "./Icones";
 
@@ -19,14 +19,15 @@ function marcas(ps: Produto[]) {
 export function DuasPortas({ produtos }: { produtos: Produto[] }) {
   const proprias = produtos.filter((p) => p.tipo === "propria");
   const originais = produtos.filter((p) => p.tipo === "revenda");
+  const emValidacao = originais.some(revendaEmValidacao);
   const destaque = proprias[0];
   const vitrine = ["lakers-kobe", "chicago", "nike"]
     .map((s) => originais.find((p) => p.slug === s))
     .filter((p): p is Produto => Boolean(p));
-  const fotosOriginais = (vitrine.length ? vitrine : originais.slice(0, 3)).map((p) => ({
-    src: p.imagens.find((i) => i.tipo === "costas")?.src ?? p.imagens[0].src,
-    nome: p.nome,
-  }));
+  const fotosOriginais = (vitrine.length ? vitrine : originais.slice(0, 3)).flatMap((p) => {
+    const costas = p.imagens.find((i) => i.tipo === "costas" && i.cor === p.corPrincipal);
+    return costas ? [costas.src] : [];
+  });
 
   return (
     <section className="portas" aria-label="Escolha a linha">
@@ -40,7 +41,7 @@ export function DuasPortas({ produtos }: { produtos: Produto[] }) {
           <h2 className="display porta__titulo">
             <Decodifica texto="ULTRA" gatilho="ambos" />
           </h2>
-          <p>Arte grande nas costas, assinatura pequena na frente. Desenhada em Sorocaba.</p>
+          <p>A linha ULTRA estreia com a Gangster.</p>
           <span className="porta__cta rotulo">
             Ver a linha <IconeSeta size={16} />
           </span>
@@ -51,19 +52,19 @@ export function DuasPortas({ produtos }: { produtos: Produto[] }) {
       <Link href="/loja?linha=originais" className="porta porta--originais" data-decodifica-alvo>
         <div className="porta__palco revela-zoom" aria-hidden>
           <div className="porta__leque">
-            {fotosOriginais.map((f) => (
-              <img key={f.src} src={f.src} alt="" />
+            {fotosOriginais.map((src) => (
+              <img key={src} src={src} alt="" />
             ))}
           </div>
         </div>
         <div className="porta__texto">
-          <span className="rotulo porta__sobre">Sob encomenda · loja oficial</span>
+          <span className="rotulo porta__sobre">{emValidacao ? "Catálogo em validação" : "Sob encomenda · loja oficial"}</span>
           <h2 className="display porta__titulo">
-            <Decodifica texto="ORIGINAIS" gatilho="ambos" />
+            <Decodifica texto={emValidacao ? "REVENDA" : "ORIGINAIS"} gatilho="ambos" />
           </h2>
-          <p>{originais.length ? `${marcas(originais)} originais. ` : ""}Compramos na loja oficial depois do seu pedido.</p>
+          <p>{emValidacao ? `Prévias de ${marcas(originais)} para a seleção de revenda.` : "Compramos na loja oficial depois do seu pedido."}</p>
           <span className="porta__cta rotulo">
-            {originais.length ? "Ver originais" : "Em breve"} <IconeSeta size={16} />
+            {originais.length ? "Ver peças" : "Em breve"} <IconeSeta size={16} />
           </span>
         </div>
         <span className="porta__conta rotulo">{conta(originais.length)}</span>

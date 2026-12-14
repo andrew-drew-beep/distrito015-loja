@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { produtoPorSlug, produtosVisiveis } from "@/lib/catalogo";
+import { imagensDaCor, produtoPorSlug, produtosVisiveis, revendaEmValidacao } from "@/lib/catalogo";
 import { loja } from "@/lib/config";
 import { ProdutoDetalhe } from "@/components/ProdutoDetalhe";
 import { CardProduto } from "@/components/CardProduto";
@@ -16,10 +16,14 @@ export async function generateMetadata(props: { params: Promise<{ slug: string }
   const { slug } = await props.params;
   const p = produtoPorSlug(slug);
   if (!p) return {};
+  const revendaPendente = revendaEmValidacao(p);
+  const imagens = imagensDaCor(p, p.corPrincipal);
+  const capa = imagens.find((i) => i.tipo === "costas") ?? imagens[0];
   return {
     title: p.nome,
-    description: `${p.resumo} ${p.tipo === "revenda" ? "Original, sob encomenda." : "Linha própria Distrito015."}`,
-    openGraph: { images: [p.imagens[1]?.src ?? p.imagens[0]?.src] },
+    description: revendaPendente ? `${p.resumo} Modelo em validação.` : p.resumo,
+    openGraph: capa ? { images: [{ url: capa.src, alt: capa.alt }] } : undefined,
+    robots: p.precoTeste || revendaPendente ? { index: false, follow: true } : undefined,
   };
 }
 
@@ -28,6 +32,7 @@ export default async function PaginaProduto(props: { params: Promise<{ slug: str
   const p = produtoPorSlug(slug);
   if (!p) notFound();
   const relacionados = produtosVisiveis().filter((x) => x.slug !== p.slug).slice(0, 4);
+  const fotos = p.imagens.filter((i) => !i.origem).map((i) => `${loja.siteUrl}${i.src}`);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -35,7 +40,7 @@ export default async function PaginaProduto(props: { params: Promise<{ slug: str
     name: p.nome,
     brand: { "@type": "Brand", name: p.marca },
     description: p.resumo,
-    image: p.imagens.filter((i) => !i.baixa).map((i) => `${loja.siteUrl}${i.src}`),
+    image: fotos.length ? fotos : undefined,
     offers: {
       "@type": "Offer",
       priceCurrency: "BRL",
@@ -52,6 +57,7 @@ export default async function PaginaProduto(props: { params: Promise<{ slug: str
           <Link href="/">Início</Link>/<Link href="/loja">Loja</Link>/<span style={{ color: "var(--texto-2)" }}>{p.nome}</span>
         </nav>
         <ProdutoDetalhe
+          key={p.slug}
           p={p}
           demo={loja.modo === "demo"}
           parcelasSemJuros={loja.parcelasSemJuros}
@@ -72,7 +78,7 @@ export default async function PaginaProduto(props: { params: Promise<{ slug: str
           </div>
         </div>
       </section>
-      {!p.precoTeste && (
+      {!p.precoTeste && !revendaEmValidacao(p) && (
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       )}
     </>

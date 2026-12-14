@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { imagensDaCor, type Produto } from "@/lib/catalogo";
+import { imagensDaCor, revendaEmValidacao, type Produto } from "@/lib/catalogo";
 import type { OpcaoFrete } from "@/lib/tipos";
 import { brl, formatarCep, soDigitos } from "@/lib/formato";
 import { precoPix } from "@/lib/precos";
@@ -23,22 +23,29 @@ type Props = {
 export function ProdutoDetalhe({ p, demo, parcelasSemJuros, descontoPixPct, descontoPixTeste }: Props) {
   const sacola = useSacola();
   const fotoRef = useRef<HTMLDivElement>(null);
-  const [cor, setCor] = useState(p.corPrincipal ?? p.cores[0]?.id ?? "");
-  // Trocar a cor troca a galeria: fotos daquela cor + as compartilhadas (close, flatlay, vídeo).
-  const midias = useMemo<Midia[]>(
-    () => [
-      ...imagensDaCor(p, cor).map((i) => ({ ...i, video: false })),
-      ...(p.video ? [{ src: p.video, alt: `${p.nome} em vídeo`, tipo: "video", video: true }] : []),
-    ],
-    [p, cor]
-  );
+  const [cor, setCor] = useState(p.corPrincipal);
+  const corNome = p.cores.find((c) => c.id === cor)?.nome ?? "";
+  const midias = useMemo<Midia[]>(() => {
+    const itens: Midia[] = imagensDaCor(p, cor);
+    if (p.video?.cor === cor) {
+      itens.push({
+        src: p.video.src,
+        poster: p.video.poster,
+        alt: `${p.nome} · vídeo · ${corNome}`,
+        legenda: `Vídeo · ${corNome}`,
+        tipo: "video",
+      });
+    }
+    return itens;
+  }, [p, cor, corNome]);
   const [atual, setAtual] = useState(0);
   const [tamanho, setTamanho] = useState<string | null>(null);
   const [faltaTamanho, setFaltaTamanho] = useState(false);
   const [guia, setGuia] = useState(false);
   const [adicionado, setAdicionado] = useState(false);
-  const corNome = p.cores.find((c) => c.id === cor)?.nome ?? "";
   const esgotado = Boolean(tamanho && p.tamanhosEsgotados?.includes(tamanho));
+  const revendaPendente = revendaEmValidacao(p);
+  const vendaPendente = p.precoTeste && !demo;
   const wa = waLinkPublico(`Oi! Dúvida sobre a ${p.nome} (${corNome}${tamanho ? `, ${tamanho}` : ""}).`);
 
   // Tabela de medidas: o botão "voltar" fecha o modal em vez de sair da página.
@@ -56,6 +63,7 @@ export function ProdutoDetalhe({ p, demo, parcelasSemJuros, descontoPixPct, desc
   }, [guia]);
 
   function adicionar() {
+    if (vendaPendente) return;
     if (!tamanho) {
       setFaltaTamanho(true);
       document.getElementById("tamanhos")?.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -71,38 +79,49 @@ export function ProdutoDetalhe({ p, demo, parcelasSemJuros, descontoPixPct, desc
 
   return (
     <div className="pdp">
-      <Galeria midias={midias} atual={atual} setAtual={setAtual} fotoRef={fotoRef} demo={demo} />
+      <Galeria midias={midias} atual={atual} setAtual={setAtual} fotoRef={fotoRef} />
 
       <div className="pdp__info">
         <div style={{ display: "grid", gap: 12 }}>
           <div className="pdp__marca rotulo">
             <span>{p.linha ? `${p.marca} · ${p.linha}` : p.marca}</span>
-            {p.tipo === "revenda" && <span className="tag-original" style={{ position: "static" }}>ORIGINAL</span>}
+            {p.tipo === "revenda" && (
+              <span className="tag-original" style={{ position: "static" }}>{revendaPendente ? "PRÉVIA" : "ORIGINAL"}</span>
+            )}
             {p.selo && <span className="selo" style={{ position: "static" }}>{p.selo}</span>}
           </div>
           <h1 className="display pdp__nome">{p.nome}</h1>
           <p className="muted">{p.resumo}</p>
         </div>
 
-        <div className="pdp__preco">
-          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            <strong className="mono">{brl(p.precoCentavos)}</strong>
-            {p.precoTeste && <span className="teste">PREÇO DE TESTE</span>}
-          </div>
-          {descontoPixPct ? (
-            <span className="pdp__pix">
-              <strong className="mono">{brl(precoPix(p.precoCentavos, descontoPixPct))}</strong> no Pix · {descontoPixPct}% off
-              {descontoPixTeste && demo && <span className="teste" style={{ marginLeft: 8 }}>DESCONTO DE TESTE</span>}
+        {vendaPendente ? (
+          <p className="muted">Preço a confirmar</p>
+        ) : (
+          <div className="pdp__preco">
+            <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+              <strong className="mono">{brl(p.precoCentavos)}</strong>
+              {p.precoTeste && <span className="teste">PREÇO DE TESTE</span>}
+            </div>
+            {descontoPixPct ? (
+              <span className="pdp__pix">
+                <strong className="mono">{brl(precoPix(p.precoCentavos, descontoPixPct))}</strong> no Pix · {descontoPixPct}% off
+                {descontoPixTeste && demo && <span className="teste" style={{ marginLeft: 8 }}>DESCONTO DE TESTE</span>}
+              </span>
+            ) : null}
+            <span className="fraco" style={{ fontSize: 14 }}>
+              {parcelasSemJuros && parcelasSemJuros > 1
+                ? `Ou até ${parcelasSemJuros}x de ${brl(Math.ceil(p.precoCentavos / parcelasSemJuros))} sem juros no cartão`
+                : "Ou no cartão, com parcelamento no checkout"}
             </span>
-          ) : null}
-          <span className="fraco" style={{ fontSize: 14 }}>
-            {parcelasSemJuros && parcelasSemJuros > 1
-              ? `Ou até ${parcelasSemJuros}x de ${brl(Math.ceil(p.precoCentavos / parcelasSemJuros))} sem juros no cartão`
-              : "Ou no cartão, com parcelamento no checkout"}
-          </span>
-        </div>
+          </div>
+        )}
 
-        {p.tipo === "revenda" && (
+        {revendaPendente ? (
+          <div className="encomenda">
+            <strong>Modelo em validação</strong>
+            <span>Imagens de referência. O código oficial da peça e o prazo de postagem estão pendentes.</span>
+          </div>
+        ) : p.tipo === "revenda" && (
           <div className="encomenda">
             <strong>Original {p.marca} · sob encomenda</strong>
             <span>Compramos a peça em loja oficial depois que o seu pagamento é aprovado e enviamos para você.</span>
@@ -110,11 +129,7 @@ export function ProdutoDetalhe({ p, demo, parcelasSemJuros, descontoPixPct, desc
               Postagem:{" "}
               {p.prazoDiasUteis ? `em até ${p.prazoDiasUteis} dias úteis após o pagamento` : <span className="preencher">prazo a confirmar</span>}
             </span>
-            {p.refOficial ? (
-              <span className="fraco">Ref. oficial: {p.refOficial}</span>
-            ) : (
-              demo && <span className="fraco">Ref. oficial: pendente</span>
-            )}
+            <span className="fraco">Ref. oficial: {p.refOficial}</span>
           </div>
         )}
 
@@ -168,11 +183,13 @@ export function ProdutoDetalhe({ p, demo, parcelasSemJuros, descontoPixPct, desc
             })}
           </div>
           {faltaTamanho && <p className="campo__erro" style={{ marginTop: 8 }}>Escolha o tamanho.</p>}
-          {p.gradeProvisoria && demo && <p className="fraco" style={{ fontSize: 12, marginTop: 8 }}>Grade provisória — confirmar com a marca.</p>}
+          {p.gradeProvisoria && <p className="fraco" style={{ fontSize: 12, marginTop: 8 }}>Grade {demo ? "de teste" : "a confirmar"}.</p>}
         </div>
 
         <div style={{ display: "grid", gap: 10 }}>
-          {esgotado && tamanho ? (
+          {vendaPendente ? (
+            <button className="btn btn--secundario btn--bloco" disabled>Compra indisponível</button>
+          ) : esgotado && tamanho ? (
             <AviseMe slug={p.slug} cor={cor} corNome={corNome} tamanho={tamanho} />
           ) : (
             <button className={`btn btn--primario btn--bloco${adicionado ? " btn--feito" : ""}`} onClick={adicionar}>
@@ -186,11 +203,11 @@ export function ProdutoDetalhe({ p, demo, parcelasSemJuros, descontoPixPct, desc
           )}
         </div>
 
-        <FreteCalc slug={p.slug} cor={cor} tamanho={tamanho ?? p.tamanhos[0]} />
+        {!vendaPendente && <FreteCalc slug={p.slug} cor={cor} tamanho={tamanho ?? p.tamanhos[0]} />}
 
         <div className="acordeao">
           <details open>
-            <summary className="rotulo">Detalhes</summary>
+            <summary className="rotulo">{revendaPendente ? "Detalhes da referência" : "Detalhes"}</summary>
             <div className="acordeao__corpo">
               <ul>
                 {p.detalhes.map((d) => (
@@ -202,10 +219,10 @@ export function ProdutoDetalhe({ p, demo, parcelasSemJuros, descontoPixPct, desc
           <details>
             <summary className="rotulo">Composição e cuidados</summary>
             <div className="acordeao__corpo">
-              {p.composicao ?? <span className="preencher">Composição: dado ainda não disponível</span>}
+              {p.composicao ?? <span className="muted">Composição, gramatura e cuidados a confirmar na ficha da peça.</span>}
             </div>
           </details>
-          {p.tipo === "revenda" && (
+          {p.tipo === "revenda" && !revendaPendente && (
             <details>
               <summary className="rotulo">Como funciona a encomenda</summary>
               <div className="acordeao__corpo">
@@ -256,28 +273,33 @@ function GuiaMedidas({ p, wa, fechar }: { p: Produto; wa: string | null; fechar:
             <IconeFechar />
           </button>
         </div>
-        <p className="muted" style={{ fontSize: 14, marginBottom: 16 }}>Medidas da peça, em centímetros, com ela esticada sobre uma superfície plana.</p>
-        <table className="tabela">
-          <thead>
-            <tr>
-              <th>Tamanho</th>
-              <th>Largura</th>
-              <th>Comprimento</th>
-              <th>Manga</th>
-            </tr>
-          </thead>
-          <tbody>
-            {p.tamanhos.map((t) => (
-              <tr key={t}>
-                <td><strong>{t}</strong></td>
-                <td>{cm(p.medidas?.[t]?.largura)}</td>
-                <td>{cm(p.medidas?.[t]?.comprimento)}</td>
-                <td>{cm(p.medidas?.[t]?.manga)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        {!p.medidas && <p className="aviso aviso--ouro" style={{ marginTop: 16 }}>Medidas em preenchimento pela marca.</p>}
+        {p.medidas ? (
+          <>
+            <p className="muted" style={{ fontSize: 14, marginBottom: 16 }}>Medidas da peça em centímetros, sobre uma superfície plana.</p>
+            <table className="tabela">
+              <thead>
+                <tr>
+                  <th>Tamanho</th>
+                  <th>Largura</th>
+                  <th>Comprimento</th>
+                  <th>Manga</th>
+                </tr>
+              </thead>
+              <tbody>
+                {p.tamanhos.map((t) => (
+                  <tr key={t}>
+                    <td><strong>{t}</strong></td>
+                    <td>{cm(p.medidas?.[t]?.largura)}</td>
+                    <td>{cm(p.medidas?.[t]?.comprimento)}</td>
+                    <td>{cm(p.medidas?.[t]?.manga)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </>
+        ) : (
+          <p className="aviso aviso--ouro">Medidas desta peça a confirmar com a marca.</p>
+        )}
         <div style={{ display: "grid", gap: 8, marginTop: 20, fontSize: 14, color: "var(--texto-2)" }}>
           <strong className="rotulo" style={{ color: "var(--texto)" }}>Como medir</strong>
           <p><strong>Largura:</strong> de axila a axila, na frente da peça.</p>

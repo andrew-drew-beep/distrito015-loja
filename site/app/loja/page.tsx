@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { produtosVisiveis } from "@/lib/catalogo";
+import { produtosVisiveis, revendaEmValidacao } from "@/lib/catalogo";
 import { CardProduto } from "@/components/CardProduto";
 import { GradeDensidade } from "@/components/GradeDensidade";
 
@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Loja" };
 const FILTROS = [
   { id: "todas", rotulo: "Todas" },
   { id: "distrito015", rotulo: "ULTRA · Distrito015" },
-  { id: "originais", rotulo: "Originais" },
+  { id: "originais", rotulo: "Revenda" },
 ];
 
 export default async function Loja(props: { searchParams: Promise<{ linha?: string }> }) {
@@ -18,14 +18,16 @@ export default async function Loja(props: { searchParams: Promise<{ linha?: stri
   const lista = todos.filter((p) =>
     linha === "distrito015" ? p.tipo === "propria" : linha === "originais" ? p.tipo === "revenda" : true
   );
-  const titulo = linha === "distrito015" ? "ULTRA" : linha === "originais" ? "Originais" : "Loja";
+  const titulo = linha === "distrito015" ? "ULTRA" : linha === "originais" ? "Revenda" : "Loja";
   return (
     <section className="secao" style={{ paddingTop: 40 }}>
       <div className="container">
         <div className="secao__topo" style={{ flexWrap: "wrap" }}>
           <div style={{ display: "grid", gap: 10 }}>
             <h1 className="display" style={{ fontSize: "var(--fs-h1)" }}>{titulo}</h1>
-            {linha === "originais" && <p className="muted">Originais compradas em loja oficial depois do seu pedido.</p>}
+            {linha === "originais" && (
+              <p className="muted">{lista.some(revendaEmValidacao) ? "As peças com selo Prévia aguardam referência oficial." : "Peças sob encomenda, compradas em lojas oficiais."}</p>
+            )}
             {linha === "distrito015" && <p className="muted">A linha própria da Distrito015.</p>}
           </div>
           <nav className="filtros" aria-label="Filtrar">
@@ -41,11 +43,15 @@ export default async function Loja(props: { searchParams: Promise<{ linha?: stri
             ))}
           </nav>
         </div>
-        <GradeDensidade info={`${lista.length} ${lista.length === 1 ? "peça" : "peças"}`}>
-          {lista.map((p, i) => (
-            <CardProduto key={p.slug} p={p} prioridade={i < 4} />
-          ))}
-        </GradeDensidade>
+        {lista.length ? (
+          <GradeDensidade info={`${lista.length} ${lista.length === 1 ? "peça" : "peças"}`}>
+            {lista.map((p, i) => (
+              <CardProduto key={p.slug} p={p} prioridade={i < 4} />
+            ))}
+          </GradeDensidade>
+        ) : (
+          <p className="muted">Nenhuma peça disponível nesta seleção.</p>
+        )}
       </div>
     </section>
   );

@@ -1,9 +1,16 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import type { Imagem, OrigemMidia } from "@/lib/catalogo";
 import { IconeBusca, IconeFechar, IconePlay } from "./Icones";
 
-export type Midia = { src: string; alt: string; tipo: string; video: boolean; baixa?: boolean };
+export type Midia = Imagem | { src: string; alt: string; legenda: string; tipo: "video"; poster: string };
+
+const ORIGEM: Record<OrigemMidia, string> = {
+  mockup: "Mockup de catálogo",
+  recorte: "Recorte da ficha",
+  video: "Quadro do vídeo",
+};
 
 const ZOOM = 2.6;
 const LENTE = 210;
@@ -31,13 +38,11 @@ export function Galeria({
   atual,
   setAtual,
   fotoRef,
-  demo,
 }: {
   midias: Midia[];
   atual: number;
   setAtual: (i: number) => void;
   fotoRef: React.RefObject<HTMLDivElement | null>;
-  demo: boolean;
 }) {
   const m = midias[Math.min(atual, midias.length - 1)];
   const imgRef = useRef<HTMLImageElement>(null);
@@ -46,8 +51,10 @@ export function Galeria({
 
   useEffect(() => setLente(null), [m?.src]);
 
+  if (!m) return null;
+
   function mover(e: React.PointerEvent) {
-    if (e.pointerType !== "mouse" || m.video || !imgRef.current || !fotoRef.current) return;
+    if (e.pointerType !== "mouse" || m.tipo === "video" || !imgRef.current || !fotoRef.current) return;
     const a = areaDaFoto(imgRef.current);
     const px = e.clientX - a.left;
     const py = e.clientY - a.top;
@@ -64,7 +71,7 @@ export function Galeria({
   }
 
   function ampliar(e?: React.MouseEvent) {
-    if (m.video) return;
+    if (m.tipo === "video") return;
     let fx = 0.5;
     let fy = 0.4;
     if (e && imgRef.current) {
@@ -78,76 +85,80 @@ export function Galeria({
 
   return (
     <div className="galeria">
-      <div className="galeria__miniaturas" role="tablist" aria-label="Imagens">
+      <div className="galeria__miniaturas" role="group" aria-label="Mídias do produto">
         {midias.map((x, i) => (
           <button
+            type="button"
             key={x.src}
-            role="tab"
-            className={`galeria__mini${x.video ? " galeria__mini--video" : ""}`}
-            aria-selected={i === atual}
-            aria-current={i === atual}
+            className={`galeria__mini${x.tipo === "video" ? " galeria__mini--video" : ""}`}
+            aria-pressed={x === m}
             onClick={() => setAtual(i)}
             aria-label={x.alt}
           >
-            {x.video ? (
+            {x.tipo === "video" ? (
               <span style={{ display: "grid", justifyItems: "center", gap: 4 }}>
                 <IconePlay size={18} />
                 VÍDEO
               </span>
             ) : (
-              <img src={x.src} alt="" loading="lazy" />
+              <img src={x.src} alt="" className={x.tipo === "cor" ? "galeria__mini--par" : undefined} loading="lazy" />
             )}
           </button>
         ))}
       </div>
-      <div
-        ref={fotoRef}
-        className={`galeria__principal${m.video ? "" : " galeria__principal--zoom"}`}
-        onPointerMove={mover}
-        onPointerLeave={() => setLente(null)}
-        onClick={(e) => ampliar(e)}
-      >
-        {m.video ? (
-          <video key={m.src} src={m.src} autoPlay muted loop playsInline controls aria-label={m.alt} />
-        ) : (
-          <img
-            key={m.src}
-            ref={imgRef}
-            src={m.src}
-            alt={m.alt}
-            className={`galeria__foto${m.tipo === "frente" || m.tipo === "costas" ? " limpa" : ""}${m.tipo === "cor" ? " galeria__foto--par" : ""}`}
-          />
-        )}
-        {lente && (
-          <div
-            className="lupa"
-            aria-hidden
-            style={{
-              left: lente.x,
-              top: lente.y,
-              width: LENTE,
-              height: LENTE,
-              backgroundImage: `url(${m.src})`,
-              backgroundSize: `${lente.w}px ${lente.h}px`,
-              backgroundPosition: `${lente.bx}px ${lente.by}px`,
-            }}
-          />
-        )}
-        {!m.video && (
-          <button
-            type="button"
-            className="galeria__ampliar"
-            onClick={(e) => {
-              e.stopPropagation();
-              ampliar();
-            }}
-            aria-label="Ampliar foto"
-          >
-            <IconeBusca size={18} />
-          </button>
-        )}
-        {demo && m.baixa && <span className="galeria__aviso">Recorte do catálogo · foto em alta pendente</span>}
-      </div>
+      <figure className="galeria__exibicao">
+        <div
+          ref={fotoRef}
+          className={`galeria__principal${m.tipo === "video" ? "" : " galeria__principal--zoom"}`}
+          onPointerMove={mover}
+          onPointerLeave={() => setLente(null)}
+          onClick={(e) => ampliar(e)}
+        >
+          {m.tipo === "video" ? (
+            <video key={m.src} src={m.src} poster={m.poster} preload="none" muted playsInline controls aria-label={m.alt} />
+          ) : (
+            <img
+              key={m.src}
+              ref={imgRef}
+              src={m.src}
+              alt={m.alt}
+              className={`galeria__foto${m.tipo === "frente" || m.tipo === "costas" ? " limpa" : ""}${m.tipo === "cor" ? " galeria__foto--par" : ""}`}
+            />
+          )}
+          {lente && (
+            <div
+              className="lupa"
+              aria-hidden
+              style={{
+                left: lente.x,
+                top: lente.y,
+                width: LENTE,
+                height: LENTE,
+                backgroundImage: `url(${m.src})`,
+                backgroundSize: `${lente.w}px ${lente.h}px`,
+                backgroundPosition: `${lente.bx}px ${lente.by}px`,
+              }}
+            />
+          )}
+          {m.tipo !== "video" && (
+            <button
+              type="button"
+              className="galeria__ampliar"
+              onClick={(e) => {
+                e.stopPropagation();
+                ampliar();
+              }}
+              aria-label="Ampliar imagem"
+            >
+              <IconeBusca size={18} />
+            </button>
+          )}
+        </div>
+        <figcaption className="galeria__legenda" aria-live="polite">
+          <span>{m.legenda}</span>
+          <span className="muted">{m.tipo === "video" ? "Vídeo de referência" : m.origem && ORIGEM[m.origem]}</span>
+        </figcaption>
+      </figure>
       {tela && <TelaZoom src={m.src} alt={m.alt} foco={tela} fechar={() => history.back()} aoFechar={() => setTela(null)} />}
     </div>
   );

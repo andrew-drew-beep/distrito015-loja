@@ -1,20 +1,22 @@
 import Link from "next/link";
-import type { Produto } from "@/lib/catalogo";
+import { imagensDaCor, revendaEmValidacao, type Produto } from "@/lib/catalogo";
 import { loja } from "@/lib/config";
 import { brl } from "@/lib/formato";
 import { precoPix } from "@/lib/precos";
 
 export function CardProduto({ p, prioridade = false, destaque = false }: { p: Produto; prioridade?: boolean; destaque?: boolean }) {
-  const frente = p.imagens.find((i) => i.tipo === "frente");
-  const costas = p.imagens.find((i) => i.tipo === "costas");
+  const midias = imagensDaCor(p, p.corPrincipal);
+  const frente = midias.find((i) => i.tipo === "frente");
+  const costas = midias.find((i) => i.tipo === "costas");
   const seloClasse = p.selo === "ÚLTIMAS UNIDADES" ? "selo selo--ouro" : p.selo === "ESGOTADO" ? "selo selo--cinza" : "selo";
   const pct = loja.descontoPixPct;
+  const vende = loja.modo === "demo" || !p.precoTeste;
   return (
     <Link href={`/produto/${p.slug}`} className={`card${destaque ? " card--destaque" : ""}`}>
       <div className="card__midia">
         {p.selo && <span className={seloClasse}>{p.selo}</span>}
-        {p.tipo === "revenda" && <span className="tag-original">ORIGINAL</span>}
-        {frente && <img src={frente.src} alt={frente.alt} loading={prioridade ? "eager" : "lazy"} />}
+        {p.tipo === "revenda" && <span className="tag-original">{revendaEmValidacao(p) ? "PRÉVIA" : "ORIGINAL"}</span>}
+        {frente && <img src={frente.src} alt="" loading={prioridade ? "eager" : "lazy"} />}
         {costas && <img src={costas.src} alt="" aria-hidden loading="lazy" />}
       </div>
       <div className="card__info">
@@ -26,10 +28,10 @@ export function CardProduto({ p, prioridade = false, destaque = false }: { p: Pr
           ))}
         </span>
         <div className="card__preco">
-          <strong className="mono">{brl(p.precoCentavos)}</strong>
-          {p.precoTeste && <span className="teste">PREÇO DE TESTE</span>}
+          {vende ? <strong className="mono">{brl(p.precoCentavos)}</strong> : <span className="muted">Preço a confirmar</span>}
+          {vende && p.precoTeste && <span className="teste">PREÇO DE TESTE</span>}
         </div>
-        {pct ? (
+        {vende && pct ? (
           <span className="card__pix mono">
             {brl(precoPix(p.precoCentavos, pct))} no Pix
           </span>
