@@ -52,7 +52,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   const pendentes = [!pagamentoReal() && "pagamento simulado", !freteReal() && "frete de teste"].filter(Boolean);
 
   return (
-    <html lang="pt-BR">
+    // suppressHydrationWarning: o hero adiciona classes ao <html> antes de o React assumir a página.
+    <html lang="pt-BR" suppressHydrationWarning>
       <body>
         {demo && (
           <div className="faixa-demo">
