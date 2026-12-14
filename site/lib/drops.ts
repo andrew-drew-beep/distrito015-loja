@@ -1,13 +1,12 @@
 import { loja } from "./config";
+import { estadoDrop, type PeriodoDrop } from "./calendario-drop";
 
-// Drops da marca. O arquivo (/arquivo) mostra os encerrados; a home muda de layout com um drop no ar.
-export type Drop = {
+export { estadoDrop } from "./calendario-drop";
+
+export type Drop = PeriodoDrop & {
   slug: string;
   nome: string;
   linha: string;
-  inicio: string | null; // ISO 8601 com fuso — dado ainda não disponível enquanto null
-  fim: string | null; // quando encerra (ou esgota). null = sem data de fim informada
-  esgotado: boolean; // a marca marca quando acabou
   pecas: string[]; // slugs do catálogo
   imagem: string;
   banner?: { desktop: string; celular: string; descricao: string };
@@ -30,15 +29,6 @@ export const dropUltraPiloto: Drop = {
 };
 
 export const drops = [dropUltraPiloto];
-
-export type EstadoDrop = "sem-data" | "em-breve" | "no-ar" | "encerrado";
-
-export function estadoDrop(d: Drop, agora = Date.now()): EstadoDrop {
-  if (d.esgotado || (d.fim && new Date(d.fim).getTime() <= agora)) return "encerrado";
-  const inicio = Date.parse(d.inicio ?? "");
-  if (!Number.isFinite(inicio)) return "sem-data";
-  return inicio <= agora ? "no-ar" : "em-breve";
-}
 
 export const dropAtual = (agora = Date.now()) => drops.find((d) => estadoDrop(d, agora) !== "encerrado") ?? null;
 export const dropNoAr = (agora = Date.now()) => drops.find((d) => estadoDrop(d, agora) === "no-ar") ?? null;

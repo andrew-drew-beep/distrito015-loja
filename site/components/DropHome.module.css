@@ -18,11 +18,18 @@
 .agendaLink > div { display: grid; gap: 2px; }
 .agendaLink strong { color: var(--texto); font-size: 16px; }
 .agendaLink span, .agendaLink svg { color: var(--azul-neon); }
-.agendaLink time { font-size: 12px; color: var(--texto-2); }
+.agendaLink time, .agendaLink small { font-size: 12px; color: var(--texto-2); }
 .agendaLink:hover strong { text-decoration: underline; }
 .miniatura { height: 50px; width: 48px; object-fit: cover; object-position: center 37%; }
 .agenda :global(.contador) { font-size: clamp(20px, 4vw, 28px); max-width: none; }
 .agenda :global(.contador) > span { background: var(--grafite-2); padding: 6px 2px; }
+.agendaNoAr {
+  min-height: 128px;
+  align-content: center;
+  border-color: var(--azul-015);
+  background: linear-gradient(104deg, #0d172f, #090a0e 82%);
+}
+.agendaNoAr .agendaLink small { color: var(--texto); }
 
 .hero {
   position: relative;

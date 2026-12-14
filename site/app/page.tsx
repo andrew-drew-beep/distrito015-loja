@@ -2,13 +2,15 @@ import Link from "next/link";
 import { produtosVisiveis } from "@/lib/catalogo";
 import { loja } from "@/lib/config";
 import { dropNoAr, dropProgramado, dropUltraPiloto } from "@/lib/drops";
+import { ANTECEDENCIA_CONTAGEM_DROP } from "@/lib/calendario-drop";
 import { inicioPreviaDrop, modoPreviaDrop, previaDropDisponivel } from "@/lib/previa-drop";
 import { CardProduto } from "@/components/CardProduto";
 import { ListaEspera } from "@/components/ListaEspera";
 import { DuasPortas } from "@/components/DuasPortas";
 import { Decodifica } from "@/components/Decodifica";
 import { HeroGangster } from "@/components/HeroGangster";
-import { AgendaDrop, ControlesPreviaDrop, HeroDrop } from "@/components/DropHome";
+import { AgendaDrop } from "@/components/AgendaDrop";
+import { ControlesPreviaDrop } from "@/components/DropHome";
 import { TituloSecao } from "@/components/TituloSecao";
 import { IconeCadeado, IconeCaminhao, IconePix, IconeSeta, IconeTroca } from "@/components/Icones";
 import { brl } from "@/lib/formato";
@@ -21,10 +23,13 @@ export default async function Home(props: { searchParams: Promise<{ previa?: str
   const previa = modoPreviaDrop(solicitada);
   const agora = Date.now();
   const produtos = produtosVisiveis();
-  const drop = previa === "drop" ? dropUltraPiloto : previa ? null : dropNoAr(agora);
-  const dataPrevia = inicioPreviaDrop(previa, agora);
-  const proximo = previa ? (dataPrevia ? { ...dropUltraPiloto, inicio: dataPrevia } : null) : dropProgramado(agora);
-  const agenda = proximo?.inicio && <AgendaDrop drop={proximo} inicio={proximo.inicio} referencia={agora} previa={previa} />;
+  const dataPrevia = previa === "drop" ? new Date(agora).toISOString() : inicioPreviaDrop(previa, agora);
+  const campanha = previa
+    ? (dataPrevia ? { ...dropUltraPiloto, inicio: dataPrevia, fim: null, esgotado: false } : null)
+    : dropNoAr(agora) ?? dropProgramado(agora);
+  const agenda = campanha?.inicio && Date.parse(campanha.inicio) - agora <= ANTECEDENCIA_CONTAGEM_DROP && (
+    <AgendaDrop nome={campanha.nome} imagem={campanha.imagem} inicio={campanha.inicio} fim={campanha.fim} referencia={agora} previa={previa} />
+  );
   const controles = previaDropDisponivel() && <ControlesPreviaDrop modo={previa} />;
   // A faixa de condições só anuncia desconto e frete grátis quando a marca definiu os valores (não os de teste).
   const pixReal = Boolean(loja.descontoPixPct && !loja.descontoPixTeste);
@@ -65,32 +70,6 @@ export default async function Home(props: { searchParams: Promise<{ previa?: str
     </section>
   );
 
-  // ---------- Dia de drop ----------
-  if (drop) {
-    const doDrop = produtos.filter((p) => drop.pecas.includes(p.slug));
-    const resto = produtos.filter((p) => !drop.pecas.includes(p.slug));
-    const destaque = doDrop[0];
-    return (
-      <>
-        <HeroDrop drop={drop} href={destaque ? `/produto/${destaque.slug}` : "/loja"}
-          rotuloAcao={destaque?.slug === "gangster" ? "Ver a Gangster" : destaque ? "Ver a peça" : "Ver a loja"}
-          previa={previa === "drop"} />
-        {controles}
-        <section className="secao" style={{ paddingTop: 24 }}>
-          <div className="container">
-            <div className="grade grade--drop">
-              {[...doDrop, ...resto].map((p, i) => (
-                <CardProduto key={p.slug} p={p} prioridade={i < 5} destaque={drop.pecas.includes(p.slug)} />
-              ))}
-            </div>
-          </div>
-        </section>
-        {beneficios}
-      </>
-    );
-  }
-
-  // ---------- Dia comum ----------
   const gangster = produtos.find((p) => p.slug === "gangster");
   return (
     <>

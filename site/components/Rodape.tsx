@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LinkDrop } from "./TransicaoDrop";
 import { loja, waLink } from "@/lib/config";
 
 const Preencher = ({ campo }: { campo: string }) => <span className="preencher">{campo}: dado ainda não disponível</span>;
@@ -21,7 +22,7 @@ export function Rodape() {
               <li><Link href="/loja">Todas as peças</Link></li>
               <li><Link href="/loja?linha=distrito015">Distrito015</Link></li>
               <li><Link href="/loja?linha=originais">Originais</Link></li>
-              <li><Link href="/drop">Drop ULTRA</Link></li>
+              <li><LinkDrop>Drop ULTRA</LinkDrop></li>
               <li><Link href="/arquivo">Arquivo de drops</Link></li>
             </ul>
           </div>

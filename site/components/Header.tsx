@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { useSacola } from "./Sacola";
 import { IconeFechar, IconeMenu, IconeSacola, IconeWhats } from "./Icones";
 import { waLinkPublico } from "@/lib/publico";
+import { LinkDrop } from "./TransicaoDrop";
 
 const NAV = [
   { href: "/", rotulo: "Início" },
@@ -15,13 +16,21 @@ const NAV = [
   { href: "/sobre", rotulo: "Sobre" },
 ];
 
+function LinksNavegacao({ caminho }: { caminho: string }) {
+  return NAV.map(({ href, rotulo }) => {
+    const atual = (href === "/" ? caminho === "/" : caminho.startsWith(href)) ? "page" : undefined;
+    return href === "/drop"
+      ? <LinkDrop key={href} aria-current={atual}>{rotulo}</LinkDrop>
+      : <Link key={href} href={href} aria-current={atual}>{rotulo}</Link>;
+  });
+}
+
 export function Header() {
   const s = useSacola();
   const caminho = usePathname();
   const [menu, setMenu] = useState(false);
   useEffect(() => setMenu(false), [caminho]);
   const wa = waLinkPublico("Oi! Vim pelo site da Distrito015.");
-  const ativo = (href: string) => (href === "/" ? caminho === "/" : caminho.startsWith(href));
 
   return (
     <>
@@ -34,11 +43,7 @@ export function Header() {
             <img src="/marca/logo-inclinado.webp" alt="Distrito015" width={580} height={90} />
           </Link>
           <nav className="header__nav rotulo" aria-label="Principal">
-            {NAV.map((n) => (
-              <Link key={n.href} href={n.href} aria-current={ativo(n.href) ? "page" : undefined}>
-                {n.rotulo}
-              </Link>
-            ))}
+            <LinksNavegacao caminho={caminho} />
           </nav>
           <div className="header__acoes">
             {wa && (
@@ -59,11 +64,7 @@ export function Header() {
       </header>
       {menu && (
         <nav className="menu-mobile" aria-label="Menu">
-          {NAV.map((n) => (
-            <Link key={n.href} href={n.href}>
-              {n.rotulo}
-            </Link>
-          ))}
+          <LinksNavegacao caminho={caminho} />
           <Link href="/trocas-e-devolucoes">Trocas</Link>
           {wa && (
             <a href={wa} target="_blank" rel="noopener">

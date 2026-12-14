@@ -1,14 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Contador } from "@/components/Contador";
 import { ListaEspera } from "@/components/ListaEspera";
 import { CardProduto } from "@/components/CardProduto";
 import { loja } from "@/lib/config";
-import { dropUltraPiloto, estadoDrop } from "@/lib/drops";
+import { dropNoAr, dropProgramado, dropUltraPiloto, estadoDrop } from "@/lib/drops";
 import { inicioPreviaDrop, modoPreviaDrop } from "@/lib/previa-drop";
 import { produtosVisiveis } from "@/lib/catalogo";
 import { Decodifica } from "@/components/Decodifica";
 import { TituloSecao } from "@/components/TituloSecao";
+import { HeroDrop } from "@/components/DropHome";
+
+const dataBrasilia = new Intl.DateTimeFormat("pt-BR", {
+  timeZone: "America/Sao_Paulo", dateStyle: "long", timeStyle: "short",
+});
 
 export const metadata: Metadata = { title: "Drop ULTRA — Piloto", description: "O primeiro drop da Distrito015. Entre na lista." };
 export const dynamic = "force-dynamic";
@@ -16,11 +20,37 @@ export const dynamic = "force-dynamic";
 export default async function Drop({ searchParams }: { searchParams: Promise<{ previa?: string }> }) {
   const previa = modoPreviaDrop((await searchParams).previa);
   const agora = Date.now();
-  const estado = estadoDrop(dropUltraPiloto, agora);
-  const data = previa ? inicioPreviaDrop(previa, agora) : estado === "em-breve" ? dropUltraPiloto.inicio : null;
-  const aoVivo = previa ? previa === "drop" : estado === "no-ar";
+  const ativo = previa === "drop" ? dropUltraPiloto : previa ? null : dropNoAr(agora);
+  const drop = ativo ?? (previa ? dropUltraPiloto : dropProgramado(agora) ?? dropUltraPiloto);
+  const estado = estadoDrop(drop, agora);
+  const data = previa ? inicioPreviaDrop(previa, agora) : estado === "em-breve" ? drop.inicio : null;
   const encerrado = !previa && estado === "encerrado";
-  const pecas = produtosVisiveis().filter((p) => p.linha === "ULTRA");
+  const catalogo = produtosVisiveis();
+  const pecas = drop.pecas.map((slug) => catalogo.find((p) => p.slug === slug)).filter((p) => p !== undefined);
+  const destaque = pecas[0];
+  const grade = pecas.length > 0 && (
+    <section className="secao">
+      <div className="container">
+        <div className="secao__topo">
+          <TituloSecao>{ativo ? "Peças do drop" : "Peças da linha"}</TituloSecao>
+        </div>
+        <div className="grade">
+          {pecas.map((p, i) => <CardProduto key={p.slug} p={p} prioridade={Boolean(ativo) && i < 4} destaque={Boolean(ativo)} />)}
+        </div>
+      </div>
+    </section>
+  );
+
+  if (ativo) {
+    return (
+      <>
+        <HeroDrop drop={ativo} href={destaque ? `/produto/${destaque.slug}` : "/loja"}
+          rotuloAcao={destaque?.slug === "gangster" ? "Ver a Gangster" : destaque ? "Ver a peça" : "Ver a loja"}
+          previa={previa === "drop"} />
+        {grade}
+      </>
+    );
+  }
 
   return (
     <>
@@ -39,40 +69,24 @@ export default async function Drop({ searchParams }: { searchParams: Promise<{ p
             {encerrado && (
               <Link href="/arquivo" className="link">Drop encerrado · Ver no Arquivo</Link>
             )}
-            {aoVivo && (
-              <p className="hero__sub" style={{ margin: 0 }}>O drop tá no ar. Enquanto durar.</p>
-            )}
-            {!aoVivo && !encerrado && (
+            {!encerrado && (
               <>
                 <p className="hero__sub" style={{ margin: 0 }}>{previa ? "Prévia do lançamento" : "Nosso primeiro drop está chegando."}</p>
-                {data ? <Contador alvo={data} referencia={agora} aoTerminar={previa ? "/drop?previa=drop" : undefined} /> : <p className="rotulo" style={{ color: "var(--ouro-coroa)" }}>Data a anunciar</p>}
+                <p className="rotulo" style={{ color: "var(--ouro-coroa)" }}>
+                  {data ? <time dateTime={data}>{dataBrasilia.format(new Date(data))} · Brasília</time> : "Data a anunciar"}
+                </p>
+                <div style={{ maxWidth: 520 }}>
+                  <ListaEspera drop={drop.slug} botao="Me avisa do drop" />
+                </div>
               </>
-            )}
-            {!aoVivo && !encerrado && (
-              <div style={{ maxWidth: 520 }}>
-                <ListaEspera drop="ultra-piloto" botao="Me avisa do drop" />
-              </div>
             )}
           </div>
           <div className="hero__img">
-            <img src={dropUltraPiloto.imagem} alt="Camiseta Gangster preta no cabide, vista de costas" width={511} height={864} />
+            <img src={drop.imagem} alt={`Vista da peça de ${drop.nome}`} width={511} height={864} />
           </div>
         </div>
       </section>
-      {(aoVivo || loja.modo === "demo") && pecas.length > 0 && (
-        <section className="secao">
-          <div className="container">
-            <div className="secao__topo">
-              <TituloSecao>{aoVivo ? "No ar" : "Peças da linha"}</TituloSecao>
-            </div>
-            <div className="grade">
-              {pecas.map((p) => (
-                <CardProduto key={p.slug} p={p} />
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
+      {loja.modo === "demo" && grade}
     </>
   );
 }

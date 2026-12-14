@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { LinkDrop } from "@/components/TransicaoDrop";
 import { catalogo } from "@/lib/catalogo";
 import { loja } from "@/lib/config";
 import { dropAtual, drops, dropsEncerrados, estadoDrop, type Drop } from "@/lib/drops";
@@ -63,9 +64,9 @@ export default function Arquivo() {
             <h2 className="display">Nenhum drop encerrado</h2>
             {proximo && <p className="muted">O primeiro drop da Distrito015 é o {proximo.nome}.</p>}
             {proximo && (
-              <Link className="btn btn--primario" href="/drop">
+              <LinkDrop className="btn btn--primario">
                 {estadoDrop(proximo) === "no-ar" ? "Tá no ar: ver drop" : "Entrar na lista do drop"}
-              </Link>
+              </LinkDrop>
             )}
           </div>
         )}

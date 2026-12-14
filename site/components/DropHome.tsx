@@ -1,32 +1,8 @@
 import Link from "next/link";
 import type { Drop } from "@/lib/drops";
 import { opcoesPrevia, type ModoPreviaDrop } from "@/lib/previa-drop";
-import { Contador } from "./Contador";
 import { IconeSeta } from "./Icones";
 import styles from "./DropHome.module.css";
-
-const dataDrop = new Intl.DateTimeFormat("pt-BR", {
-  timeZone: "America/Sao_Paulo", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit",
-});
-
-export function AgendaDrop({ drop, inicio, referencia, previa }: {
-  drop: Drop; inicio: string; referencia: number; previa: ModoPreviaDrop | null;
-}) {
-  return (
-    <aside className={styles.agenda} aria-label="Próximo drop">
-      <Link className={styles.agendaLink} href={previa ? `/drop?previa=${previa}` : "/drop"} prefetch={previa ? false : undefined}>
-        <img src={drop.imagem} alt="" className={styles.miniatura} />
-        <div>
-          <span className="rotulo">Próximo drop</span>
-          <strong>{drop.nome}</strong>
-          <time dateTime={inicio}>{dataDrop.format(new Date(inicio))} · Brasília</time>
-        </div>
-        <IconeSeta size={16} />
-      </Link>
-      <Contador alvo={inicio} referencia={referencia} aoTerminar={previa ? "/?previa=drop" : undefined} />
-    </aside>
-  );
-}
 
 export function HeroDrop({ drop, href, rotuloAcao, previa }: {
   drop: Drop; href: string; rotuloAcao: string; previa: boolean;
