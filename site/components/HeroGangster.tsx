@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { IconeSeta } from "@/components/Icones";
 import styles from "./HeroGangster.module.css";
 
@@ -38,7 +39,7 @@ v.muted=true;
 try{var p=v.play();if(p&&p.catch)p.catch(desiste)}catch(e){desiste()}
 })();`;
 
-export function HeroGangster({ href }: { href: string }) {
+export function HeroGangster({ href, children }: { href: string; children?: ReactNode }) {
   return (
     <section className={styles.hero} aria-labelledby="hero-gangster-titulo">
       <script dangerouslySetInnerHTML={{ __html: DECIDE }} />
@@ -85,6 +86,7 @@ export function HeroGangster({ href }: { href: string }) {
         <Link href={href} className="btn btn--primario">
           Ver a Gangster <IconeSeta size={16} />
         </Link>
+        {children}
       </div>
     </section>
   );

@@ -8,6 +8,8 @@ import { SacolaProvider, type Regras, type ResumoCatalogo } from "@/components/S
 import { Origem } from "@/components/Origem";
 import { produtosVisiveis } from "@/lib/catalogo";
 import { freteReal, loja, pagamentoReal } from "@/lib/config";
+import { drops, dropUltraPiloto } from "@/lib/drops";
+import { TransicaoDrop } from "@/components/TransicaoDrop";
 
 export const metadata: Metadata = {
   metadataBase: new URL(loja.siteUrl),
@@ -49,10 +51,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   ];
 
   const demo = loja.modo === "demo";
+  const periodos = drops.map(({ slug, nome, inicio, fim, esgotado }) => ({ slug, nome, inicio, fim, esgotado }));
   const pendentes = [!pagamentoReal() && "pagamento simulado", !freteReal() && "frete de teste"].filter(Boolean);
 
   return (
-    // suppressHydrationWarning: o hero adiciona classes ao <html> antes de o React assumir a página.
+    // O vídeo de abertura marca o <html> antes da hidratação.
     <html lang="pt-BR" suppressHydrationWarning>
       <body>
         {demo && (
@@ -61,17 +64,19 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </div>
         )}
         <SacolaProvider catalogo={resumo} regras={regras}>
-          <div className="anuncio rotulo" aria-label="Avisos">
-            <div className="anuncio__trilho">
-              {[...avisos, ...avisos].map((a, i) => (
-                <span key={i} aria-hidden={i >= avisos.length}>{a}</span>
-              ))}
+          <TransicaoDrop periodos={periodos} dropDePrevia={dropUltraPiloto.slug}>
+            <div className="anuncio rotulo" aria-label="Avisos">
+              <div className="anuncio__trilho">
+                {[...avisos, ...avisos].map((a, i) => (
+                  <span key={i} aria-hidden={i >= avisos.length}>{a}</span>
+                ))}
+              </div>
             </div>
-          </div>
-          <Header />
-          <main>{children}</main>
-          <Rodape />
-          <Origem />
+            <Header />
+            <main>{children}</main>
+            <Rodape />
+            <Origem />
+          </TransicaoDrop>
         </SacolaProvider>
       </body>
     </html>

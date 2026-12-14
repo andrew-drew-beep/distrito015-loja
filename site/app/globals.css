@@ -86,8 +86,8 @@ p { margin: 0; }
   background: rgba(5, 5, 7, 0.86); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--linha);
 }
-body:has(#hero-gangster-titulo) .anuncio { display: none; }
-body:has(#hero-gangster-titulo) .header {
+body:has(#hero-gangster-titulo, #hero-drop-titulo) .anuncio { display: none; }
+body:has(#hero-gangster-titulo, #hero-drop-titulo) .header {
   position: relative;
   margin-bottom: calc(-1 * var(--header));
   background: transparent;
@@ -95,9 +95,9 @@ body:has(#hero-gangster-titulo) .header {
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
-body:has(#hero-gangster-titulo) .header__nav a { color: var(--texto); }
+body:has(#hero-gangster-titulo, #hero-drop-titulo) .header__nav a { color: var(--texto); }
 .header__in { height: 100%; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; }
-.header__logo img { height: 26px; width: auto; }
+.header__logo img { height: 22px; width: auto; mix-blend-mode: screen; filter: contrast(1.14); }
 .header__nav { display: flex; gap: 32px; }
 .header__nav a { position: relative; padding: 6px 0; color: var(--texto-2); transition: color var(--dur) var(--ease); }
 .header__nav a:hover, .header__nav a[aria-current="page"] { color: var(--texto); }
@@ -115,7 +115,7 @@ body:has(#hero-gangster-titulo) .header__nav a { color: var(--texto); }
   .header__menu { display: grid; }
   .header__nav { display: none; }
   .header__logo { justify-self: center; }
-  .header__logo img { height: 20px; }
+  .header__logo img { height: 19px; }
   .header__acoes .so-desktop { display: none; }
 }
 .menu-mobile { position: fixed; inset: 0; background: var(--preto-asfalto); z-index: 39; padding: 150px var(--pad) 32px; display: flex; flex-direction: column; gap: 8px; }
@@ -356,9 +356,8 @@ body:has(#hero-gangster-titulo) .header__nav a { color: var(--texto); }
 .pix__qr img { width: 100%; height: 100%; image-rendering: pixelated; }
 .pix__codigo { font-family: ui-monospace, monospace; font-size: 12px; word-break: break-all; background: var(--grafite-2); border: 1px solid var(--linha); padding: 12px; max-height: 96px; overflow: auto; }
 @media (max-width: 640px) { .pix { grid-template-columns: 1fr; } .pix__qr { margin: 0 auto; } }
-.contador { display: flex; gap: 6px; align-items: baseline; font-stretch: 125%; font-weight: 800; font-size: clamp(32px, 6vw, 64px); font-variant-numeric: tabular-nums; }
-.contador i { font-style: normal; color: var(--azul-015); }
-.contador small { display: block; font-size: 10px; letter-spacing: 0.2em; color: var(--texto-3); font-weight: 600; text-align: center; }
+.contador { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; max-width: 420px; text-align: center; font-stretch: 125%; font-weight: 800; line-height: 1; font-size: clamp(30px, 6vw, 58px); font-variant-numeric: tabular-nums; }
+.contador small { display: block; margin-top: 5px; font-size: 10px; letter-spacing: 0.12em; color: var(--texto-2); font-weight: 600; text-transform: uppercase; }
 
 /* ---------- páginas de texto ---------- */
 .texto { max-width: 760px; padding: 32px 0 96px; display: grid; gap: 18px; color: var(--texto-2); }
@@ -558,13 +557,6 @@ body:has(#hero-gangster-titulo) .header__nav a { color: var(--texto); }
   .porta__palco { height: min(78vw, 460px); }
   .porta + .porta { border-left: 0; border-top: 1px solid var(--linha); }
 }
-
-/* ---------- dia de drop ---------- */
-.aovivo { border-bottom: 1px solid var(--linha); background: linear-gradient(90deg, rgba(5, 66, 244, 0.22), transparent 60%), var(--grafite); }
-.aovivo__in { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; min-height: 56px; }
-.aovivo__ponto { width: 10px; height: 10px; border-radius: 50%; background: var(--erro); animation: aovivo-pulso 1.6s infinite; }
-@keyframes aovivo-pulso { 0% { box-shadow: 0 0 0 0 rgba(229, 72, 77, 0.6); } 70%, 100% { box-shadow: 0 0 0 10px rgba(229, 72, 77, 0); } }
-.aovivo__sub { font-size: 14px; }
 
 /* ---------- arquivo de drops ---------- */
 .arquivo { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 20px; }

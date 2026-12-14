@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { LinkDrop } from "@/components/TransicaoDrop";
 
 export const metadata: Metadata = { title: "Sobre" };
 
@@ -25,7 +26,7 @@ export default function Sobre() {
             <p className="marker" style={{ fontSize: 22, color: "var(--azul-neon)", transform: "rotate(-4deg)" }}>Respeito é tudo.</p>
             <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
               <Link className="btn btn--primario" href="/loja">Ver peças</Link>
-              <Link className="btn btn--secundario" href="/drop">Drop ULTRA</Link>
+              <LinkDrop className="btn btn--secundario">Drop ULTRA</LinkDrop>
             </div>
           </div>
         </div>
