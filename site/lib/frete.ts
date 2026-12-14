@@ -13,9 +13,11 @@ export async function cotarFrete(cepDestino: string, itens: ItemSacola[], valorC
 
   if (!freteReal()) {
     if (loja.modo === "producao") throw new ErroFrete("Frete não configurado (MELHOR_ENVIO_TOKEN / CEP_ORIGEM).");
-    return [
-      { id: "teste", nome: "Frete de teste", empresa: "Modo demo", precoCentavos: 0, prazoDias: null, teste: true },
-    ];
+    // R$ 0,50 é valor de teste, só para a regra de frete grátis aparecer na demonstração.
+    return aplicarFreteGratis(
+      [{ id: "teste", nome: "Frete de teste", empresa: "Modo demo", precoCentavos: 50, prazoDias: null, teste: true }],
+      valorCentavos
+    );
   }
 
   const produtos = itens.map((i, n) => {
@@ -61,7 +63,7 @@ export async function cotarFrete(cepDestino: string, itens: ItemSacola[], valorC
     error?: string;
   }>;
 
-  return dados
+  const opcoes = dados
     .filter((d) => !d.error && (d.custom_price ?? d.price))
     .map((d) => ({
       id: String(d.id),
@@ -72,4 +74,13 @@ export async function cotarFrete(cepDestino: string, itens: ItemSacola[], valorC
       teste: false,
     }))
     .sort((a, b) => a.precoCentavos - b.precoCentavos);
+  return aplicarFreteGratis(opcoes, valorCentavos);
+}
+
+/** Acima do mínimo, a opção mais barata sai de graça; as mais rápidas continuam pagas. */
+function aplicarFreteGratis(opcoes: OpcaoFrete[], subtotalCentavos: number): OpcaoFrete[] {
+  const min = loja.freteGratisMinCentavos;
+  if (!min || subtotalCentavos < min || opcoes.length === 0) return opcoes;
+  const [primeira, ...resto] = opcoes;
+  return [{ ...primeira, precoOriginalCentavos: primeira.precoCentavos, precoCentavos: 0, gratis: true }, ...resto];
 }

@@ -4,6 +4,7 @@ import { loja, pagamentoReal } from "./config";
 import { produtoPorSlug } from "./catalogo";
 import { cotarFrete } from "./frete";
 import { cpfValido, soDigitos } from "./formato";
+import { descontoPixItens } from "./precos";
 import { aplicarPagamento, buscarPagamento } from "./mercadopago";
 import { emailPagamentoAprovado } from "./email";
 import { atualizarPedido, buscarPedido, mudarStatus } from "./store";
@@ -77,6 +78,7 @@ export async function montarPedido(e: EntradaPedido): Promise<Pedido> {
   if (!frete) throw new ErroPedido("Opção de frete expirou. Calcule de novo.");
 
   const agora = new Date().toISOString();
+  const descontoPix = descontoPixItens(itens, loja.descontoPixPct);
   return {
     id: novoId(),
     criadoEm: agora,
@@ -97,6 +99,7 @@ export async function montarPedido(e: EntradaPedido): Promise<Pedido> {
     subtotalCentavos: subtotal,
     freteCentavos: frete.precoCentavos,
     descontoCentavos: 0,
+    descontoPixCentavos: descontoPix,
     totalCentavos: subtotal + frete.precoCentavos,
     frete,
     pagamento: {},
@@ -108,6 +111,13 @@ export async function montarPedido(e: EntradaPedido): Promise<Pedido> {
     aceiteTermosEm: agora,
     temPrecoTeste: itens.some((i) => produtoPorSlug(i.slug)?.precoTeste),
   };
+}
+
+/** Ajusta desconto e total ao método escolhido. Pix leva o desconto; cartão paga o cheio. */
+export function aplicarMetodo(p: Pedido, metodo: "pix" | "cartao" | "outro") {
+  const desconto = metodo === "pix" ? (p.descontoPixCentavos ?? 0) : 0;
+  p.descontoCentavos = desconto;
+  p.totalCentavos = p.subtotalCentavos + p.freteCentavos - desconto;
 }
 
 /** Aplica um novo status vindo do pagamento sem desfazer etapas operacionais. Retorna true se virou "pago" agora. */
@@ -128,6 +138,10 @@ export async function sincronizarComMP(pedidoId: string, paymentId?: string): Pr
   if (!atual || !pagamentoId) return atual;
   const mp = await buscarPagamento(pagamentoId);
   if (mp.external_reference !== pedidoId) return atual;
+  // Aviso atrasado de um Pix anterior (já trocado por um novo) não derruba o pagamento atual.
+  // Só a aprovação de um pagamento antigo conta, porque o dinheiro entrou.
+  const atualId = atual.pagamento.mpPaymentId;
+  if (atualId && String(mp.id) !== atualId && mp.status !== "approved") return atual;
   const final = await atualizarPedido(pedidoId, (p) => {
     const st = aplicarPagamento(p, mp);
     virouPago = transicionar(p, st, `Mercado Pago: ${mp.status}/${mp.status_detail}`);

@@ -5,6 +5,7 @@ const env = (k: string) => {
   const v = process.env[k];
   return v && v.trim() !== "" ? v.trim() : null;
 };
+const modoDemo = () => (env("LOJA_MODO") ?? "demo") !== "producao";
 
 export const loja = {
   nome: "Distrito015",
@@ -27,6 +28,23 @@ export const loja = {
   parcelasSemJuros: env("PARCELAS_SEM_JUROS") ? Number(env("PARCELAS_SEM_JUROS")) : null,
   maxParcelas: env("MAX_PARCELAS") ? Number(env("MAX_PARCELAS")) : 12,
   pixExpiraMin: env("PIX_EXPIRA_MIN") ? Number(env("PIX_EXPIRA_MIN")) : 30,
+  // Lembrete por e-mail quando faltar este tempo para o Pix vencer.
+  pixLembreteMin: env("PIX_LEMBRETE_MIN") ? Number(env("PIX_LEMBRETE_MIN")) : 10,
+
+  // Desconto no Pix (% sobre as peças, não sobre o frete). Vazio em produção = sem desconto.
+  // No modo demo usa 5% como VALOR DE TESTE: a marca define o número real.
+  // Referência de custo (Mercado Pago): Pix 0,99% × cartão 3,99%–4,98%.
+  descontoPixPct: env("DESCONTO_PIX_PCT") ? Number(env("DESCONTO_PIX_PCT")) : modoDemo() ? 5 : null,
+  descontoPixTeste: !env("DESCONTO_PIX_PCT"),
+
+  // Frete grátis a partir de um subtotal (em reais). Vazio em produção = sem frete grátis.
+  // No modo demo usa R$ 3,00 como VALOR DE TESTE (os preços de teste são R$ 1,00).
+  freteGratisMinCentavos: env("FRETE_GRATIS_MIN")
+    ? Math.round(Number(env("FRETE_GRATIS_MIN")) * 100)
+    : modoDemo()
+      ? 300
+      : null,
+  freteGratisTeste: !env("FRETE_GRATIS_MIN"),
 
   // Drop ULTRA — Piloto (ISO 8601 com fuso, ex.: 2027-01-20T20:00:00-03:00)
   dropData: env("NEXT_PUBLIC_DROP_DATA"),
@@ -50,6 +68,8 @@ export const integracoes = {
   emailLojista: env("EMAIL_LOJISTA"),
   adminSenha: env("ADMIN_SENHA"),
   adminSegredo: env("ADMIN_SEGREDO") ?? env("ADMIN_SENHA"),
+  // Protege /api/cron/* (lembrete de Pix). Chamado pelo pg_cron do Supabase ou pelo Vercel Cron.
+  cronSegredo: env("CRON_SECRET"),
 };
 
 export const pagamentoReal = () => Boolean(integracoes.mpAccessToken && integracoes.mpPublicKey);

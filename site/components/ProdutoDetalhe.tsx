@@ -1,25 +1,44 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import type { Produto } from "@/lib/catalogo";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { imagensDaCor, type Produto } from "@/lib/catalogo";
 import type { OpcaoFrete } from "@/lib/tipos";
 import { brl, formatarCep, soDigitos } from "@/lib/formato";
+import { precoPix } from "@/lib/precos";
 import { waLinkPublico } from "@/lib/publico";
 import { useSacola } from "./Sacola";
-import { IconeFechar, IconePlay, IconeRegua, IconeWhats } from "./Icones";
+import { Galeria, type Midia } from "./Galeria";
+import { Brutto } from "./Brutto";
+import { IconeFechar, IconeRegua, IconeWhats } from "./Icones";
 
-type Props = { p: Produto; demo: boolean; parcelasSemJuros: number | null };
+type Props = {
+  p: Produto;
+  demo: boolean;
+  parcelasSemJuros: number | null;
+  descontoPixPct: number | null;
+  descontoPixTeste: boolean;
+};
 
-export function ProdutoDetalhe({ p, demo, parcelasSemJuros }: Props) {
+export function ProdutoDetalhe({ p, demo, parcelasSemJuros, descontoPixPct, descontoPixTeste }: Props) {
   const sacola = useSacola();
-  const midias = [...p.imagens.map((i) => ({ ...i, video: false })), ...(p.video ? [{ src: p.video, alt: `${p.nome} em vídeo`, tipo: "video", video: true }] : [])];
+  const fotoRef = useRef<HTMLDivElement>(null);
+  const [cor, setCor] = useState(p.corPrincipal ?? p.cores[0]?.id ?? "");
+  // Trocar a cor troca a galeria: fotos daquela cor + as compartilhadas (close, flatlay, vídeo).
+  const midias = useMemo<Midia[]>(
+    () => [
+      ...imagensDaCor(p, cor).map((i) => ({ ...i, video: false })),
+      ...(p.video ? [{ src: p.video, alt: `${p.nome} em vídeo`, tipo: "video", video: true }] : []),
+    ],
+    [p, cor]
+  );
   const [atual, setAtual] = useState(0);
-  const [cor, setCor] = useState(p.cores[0]?.id ?? "");
   const [tamanho, setTamanho] = useState<string | null>(null);
   const [faltaTamanho, setFaltaTamanho] = useState(false);
   const [guia, setGuia] = useState(false);
+  const [adicionado, setAdicionado] = useState(false);
   const corNome = p.cores.find((c) => c.id === cor)?.nome ?? "";
+  const esgotado = Boolean(tamanho && p.tamanhosEsgotados?.includes(tamanho));
   const wa = waLinkPublico(`Oi! Dúvida sobre a ${p.nome} (${corNome}${tamanho ? `, ${tamanho}` : ""}).`);
 
   // Tabela de medidas: o botão "voltar" fecha o modal em vez de sair da página.
@@ -42,42 +61,17 @@ export function ProdutoDetalhe({ p, demo, parcelasSemJuros }: Props) {
       document.getElementById("tamanhos")?.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
-    sacola.adicionar({ slug: p.slug, cor, tamanho, qtd: 1 });
+    if (esgotado) return;
+    // A foto que voa é a principal; se ela for o vídeo, usa a miniatura da primeira foto.
+    const origem = fotoRef.current?.querySelector("img") ? fotoRef.current : document.querySelector<HTMLElement>(".galeria__mini img");
+    sacola.adicionar({ slug: p.slug, cor, tamanho, qtd: 1 }, origem);
+    setAdicionado(true);
+    setTimeout(() => setAdicionado(false), 1800);
   }
-
-  const m = midias[atual];
 
   return (
     <div className="pdp">
-      <div className="galeria">
-        <div className="galeria__miniaturas" role="tablist" aria-label="Imagens">
-          {midias.map((x, i) => (
-            <button
-              key={x.src}
-              className={`galeria__mini${x.video ? " galeria__mini--video" : ""}`}
-              aria-current={i === atual}
-              onClick={() => setAtual(i)}
-              aria-label={x.alt}
-            >
-              {x.video ? (
-                <span style={{ display: "grid", justifyItems: "center", gap: 4 }}>
-                  <IconePlay size={18} />
-                  VÍDEO
-                </span>
-              ) : (
-                <img src={x.src} alt="" loading="lazy" />
-              )}
-            </button>
-          ))}
-        </div>
-        <div className="galeria__principal">
-          {m.video ? (
-            <video src={m.src} autoPlay muted loop playsInline controls aria-label={m.alt} />
-          ) : (
-            <img src={m.src} alt={m.alt} className={m.tipo === "frente" || m.tipo === "costas" ? "limpa" : ""} />
-          )}
-        </div>
-      </div>
+      <Galeria midias={midias} atual={atual} setAtual={setAtual} fotoRef={fotoRef} demo={demo} />
 
       <div className="pdp__info">
         <div style={{ display: "grid", gap: 12 }}>
@@ -95,11 +89,16 @@ export function ProdutoDetalhe({ p, demo, parcelasSemJuros }: Props) {
             <strong className="mono">{brl(p.precoCentavos)}</strong>
             {p.precoTeste && <span className="teste">PREÇO DE TESTE</span>}
           </div>
+          {descontoPixPct ? (
+            <span className="pdp__pix">
+              <strong className="mono">{brl(precoPix(p.precoCentavos, descontoPixPct))}</strong> no Pix · {descontoPixPct}% off
+              {descontoPixTeste && demo && <span className="teste" style={{ marginLeft: 8 }}>DESCONTO DE TESTE</span>}
+            </span>
+          ) : null}
           <span className="fraco" style={{ fontSize: 14 }}>
-            Pix ou cartão
             {parcelasSemJuros && parcelasSemJuros > 1
-              ? ` · até ${parcelasSemJuros}x de ${brl(Math.ceil(p.precoCentavos / parcelasSemJuros))} sem juros`
-              : " · parcelamento no checkout"}
+              ? `Ou até ${parcelasSemJuros}x de ${brl(Math.ceil(p.precoCentavos / parcelasSemJuros))} sem juros no cartão`
+              : "Ou no cartão, com parcelamento no checkout"}
           </span>
         </div>
 
@@ -135,8 +134,7 @@ export function ProdutoDetalhe({ p, demo, parcelasSemJuros }: Props) {
                 title={c.nome}
                 onClick={() => {
                   setCor(c.id);
-                  const idx = midias.findIndex((x) => x.tipo === "cores");
-                  if (idx >= 0) setAtual(idx);
+                  setAtual(0);
                 }}
               />
             ))}
@@ -152,13 +150,13 @@ export function ProdutoDetalhe({ p, demo, parcelasSemJuros }: Props) {
           </div>
           <div className="tamanhos" role="group" aria-label="Tamanho">
             {p.tamanhos.map((t) => {
-              const esgotado = p.tamanhosEsgotados?.includes(t);
+              const sem = p.tamanhosEsgotados?.includes(t);
               return (
                 <button
                   key={t}
-                  className={`tamanho${esgotado ? " tamanho--esgotado" : ""}`}
+                  className={`tamanho${sem ? " tamanho--esgotado" : ""}`}
                   aria-pressed={tamanho === t}
-                  disabled={esgotado}
+                  aria-label={sem ? `${t}, esgotado: avise-me quando voltar` : t}
                   onClick={() => {
                     setTamanho(t);
                     setFaltaTamanho(false);
@@ -174,9 +172,13 @@ export function ProdutoDetalhe({ p, demo, parcelasSemJuros }: Props) {
         </div>
 
         <div style={{ display: "grid", gap: 10 }}>
-          <button className="btn btn--primario btn--bloco" onClick={adicionar}>
-            Adicionar à sacola
-          </button>
+          {esgotado && tamanho ? (
+            <AviseMe slug={p.slug} cor={cor} corNome={corNome} tamanho={tamanho} />
+          ) : (
+            <button className={`btn btn--primario btn--bloco${adicionado ? " btn--feito" : ""}`} onClick={adicionar}>
+              {adicionado ? "Adicionado ✓" : "Adicionar à sacola"}
+            </button>
+          )}
           {wa && (
             <a href={wa} target="_blank" rel="noopener" className="btn btn--secundario btn--bloco">
               <IconeWhats size={18} /> Dúvida no tamanho? Chama no WhatsApp
@@ -281,7 +283,7 @@ function GuiaMedidas({ p, wa, fechar }: { p: Produto; wa: string | null; fechar:
           <p><strong>Largura:</strong> de axila a axila, na frente da peça.</p>
           <p><strong>Comprimento:</strong> do ponto mais alto do ombro, junto à gola, até a barra.</p>
           <p><strong>Manga:</strong> da costura do ombro até a barra da manga.</p>
-          <p>Dica: meça uma camiseta sua que veste bem e compare com a tabela.</p>
+          <Brutto fala="Pega uma camiseta sua que veste bem, mede igual e compara com a tabela." tamanho={56} />
           {wa && (
             <a className="link" href={wa} target="_blank" rel="noopener">
               Ainda em dúvida? Fala com a gente no WhatsApp
@@ -341,6 +343,53 @@ function FreteCalc({ slug, cor, tamanho }: { slug: string; cor: string; tamanho:
           ))}
         </ul>
       )}
+    </form>
+  );
+}
+
+/** Tamanho esgotado: um campo só, aceita e-mail ou WhatsApp. Vira lista de demanda por tamanho no painel. */
+function AviseMe({ slug, cor, corNome, tamanho }: { slug: string; cor: string; corNome: string; tamanho: string }) {
+  const [contato, setContato] = useState("");
+  const [estado, setEstado] = useState<"livre" | "enviando" | "ok" | "erro">("livre");
+  const [msg, setMsg] = useState("");
+  useEffect(() => setEstado("livre"), [cor, tamanho]);
+
+  async function enviar(e: React.FormEvent) {
+    e.preventDefault();
+    setEstado("enviando");
+    const r = await fetch("/api/avise-me", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ slug, cor, tamanho, contato }),
+    }).catch(() => null);
+    const d = r ? await r.json().catch(() => ({})) : {};
+    if (r?.ok) setEstado("ok");
+    else {
+      setEstado("erro");
+      setMsg(d.erro ?? "Sem conexão. Tenta de novo.");
+    }
+  }
+
+  if (estado === "ok")
+    return (
+      <p className="aviso aviso--ok">
+        Fechado. Quando o {tamanho} em {corNome.toLowerCase()} voltar, você fica sabendo primeiro.
+      </p>
+    );
+
+  return (
+    <form className="avise-me" onSubmit={enviar}>
+      <p>
+        <strong>{tamanho} esgotado em {corNome.toLowerCase()}.</strong> Deixa seu contato que a gente avisa quando voltar.
+      </p>
+      <div style={{ display: "flex", gap: 8 }}>
+        <div className="campo" style={{ flex: 1 }}>
+          <label className="sr-only" htmlFor="avise-contato">E-mail ou WhatsApp</label>
+          <input id="avise-contato" required placeholder="E-mail ou WhatsApp com DDD" value={contato} onChange={(e) => setContato(e.target.value)} autoComplete="email" />
+        </div>
+        <button className="btn btn--primario" disabled={estado === "enviando"}>{estado === "enviando" ? "…" : "Me avisa"}</button>
+      </div>
+      {estado === "erro" && <p className="campo__erro">{msg}</p>}
     </form>
   );
 }

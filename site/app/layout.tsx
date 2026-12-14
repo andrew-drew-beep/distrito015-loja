@@ -4,7 +4,7 @@ import "@fontsource/permanent-marker/400.css";
 import "./globals.css";
 import { Header } from "@/components/Header";
 import { Rodape } from "@/components/Rodape";
-import { SacolaProvider, type ResumoCatalogo } from "@/components/Sacola";
+import { SacolaProvider, type Regras, type ResumoCatalogo } from "@/components/Sacola";
 import { Origem } from "@/components/Origem";
 import { produtosVisiveis } from "@/lib/catalogo";
 import { freteReal, loja, pagamentoReal } from "@/lib/config";
@@ -34,6 +34,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     ])
   );
 
+  const regras: Regras = {
+    descontoPixPct: loja.descontoPixPct,
+    descontoPixTeste: loja.descontoPixTeste,
+    freteGratisMinCentavos: loja.freteGratisMinCentavos,
+    freteGratisTeste: loja.freteGratisTeste,
+  };
+
   const avisos = [
     "Compra segura · Pix e cartão",
     "Troca e devolução em até 7 dias",
@@ -52,7 +59,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             MODO DEMONSTRAÇÃO{pendentes.length ? ` · ${pendentes.join(" · ")}` : ""} · NENHUMA COBRANÇA É FEITA
           </div>
         )}
-        <SacolaProvider catalogo={resumo}>
+        <SacolaProvider catalogo={resumo} regras={regras}>
           <div className="anuncio rotulo" aria-label="Avisos">
             <div className="anuncio__trilho">
               {[...avisos, ...avisos].map((a, i) => (

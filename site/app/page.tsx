@@ -1,84 +1,122 @@
 import Link from "next/link";
 import { produtosVisiveis } from "@/lib/catalogo";
+import { loja } from "@/lib/config";
+import { dropAtual, dropNoAr } from "@/lib/drops";
 import { CardProduto } from "@/components/CardProduto";
 import { ListaEspera } from "@/components/ListaEspera";
+import { DuasPortas } from "@/components/DuasPortas";
+import { Decodifica } from "@/components/Decodifica";
+import { TituloSecao } from "@/components/TituloSecao";
 import { IconeCadeado, IconeCaminhao, IconePix, IconeSeta, IconeTroca } from "@/components/Icones";
+import { brl } from "@/lib/formato";
 
-export default function Home() {
+// Depende da hora (drop no ar ou não).
+export const dynamic = "force-dynamic";
+
+export default async function Home(props: { searchParams: Promise<{ previa?: string }> }) {
+  const { previa } = await props.searchParams;
   const produtos = produtosVisiveis();
-  const proprias = produtos.filter((p) => p.tipo === "propria");
+  const drop = dropNoAr();
+  // No modo demo, /?previa=drop mostra como a home fica no dia do drop.
+  const diaDeDrop = Boolean(drop) || (loja.modo === "demo" && previa === "drop");
+  const dropDaVez = drop ?? dropAtual();
+  // A faixa de condições só anuncia desconto e frete grátis quando a marca definiu os valores (não os de teste).
+  const pixReal = Boolean(loja.descontoPixPct && !loja.descontoPixTeste);
+  const freteGratisReal = Boolean(loja.freteGratisMinCentavos && !loja.freteGratisTeste);
 
+  const beneficios = (
+    <section className="beneficios" aria-label="Condições">
+      <div className="container beneficios__in">
+        <div className="beneficio">
+          <IconePix />
+          <div>
+            <strong>{pixReal ? `${loja.descontoPixPct}% off no Pix` : "Pix na hora"}</strong>
+            <span>QR e copia-e-cola no site</span>
+          </div>
+        </div>
+        <div className="beneficio">
+          <IconeCadeado />
+          <div>
+            <strong>Compra segura</strong>
+            <span>Pagamento via Mercado Pago</span>
+          </div>
+        </div>
+        <div className="beneficio">
+          <IconeCaminhao />
+          <div>
+            <strong>{freteGratisReal ? `Frete grátis acima de ${brl(loja.freteGratisMinCentavos!)}` : "Frete na hora"}</strong>
+            <span>Calcule pelo CEP no produto</span>
+          </div>
+        </div>
+        <div className="beneficio">
+          <IconeTroca />
+          <div>
+            <strong>Troca em 7 dias</strong>
+            <span>Não serviu? A gente resolve</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+
+  // ---------- Dia de drop: a home vira a grade, sem banner ----------
+  if (diaDeDrop && dropDaVez) {
+    const doDrop = produtos.filter((p) => dropDaVez.pecas.includes(p.slug));
+    const resto = produtos.filter((p) => !dropDaVez.pecas.includes(p.slug));
+    return (
+      <>
+        <section className="aovivo" aria-label="Drop no ar">
+          <div className="container aovivo__in">
+            <span className="aovivo__ponto" aria-hidden />
+            <strong className="rotulo">
+              <Decodifica texto={`No ar · ${dropDaVez.nome}`} />
+            </strong>
+            <span className="muted aovivo__sub">Enquanto durar.</span>
+            {!drop && <span className="teste">PRÉVIA DO MODO DROP</span>}
+          </div>
+        </section>
+        <section className="secao" style={{ paddingTop: 24 }}>
+          <div className="container">
+            <div className="grade grade--drop">
+              {[...doDrop, ...resto].map((p, i) => (
+                <CardProduto key={p.slug} p={p} prioridade={i < 5} destaque={dropDaVez.pecas.includes(p.slug)} />
+              ))}
+            </div>
+          </div>
+        </section>
+        {beneficios}
+      </>
+    );
+  }
+
+  // ---------- Dia comum ----------
   return (
     <>
-      <section className="hero">
-        <div className="hero__brilho" aria-hidden />
-        <div className="container hero__in">
-          <div className="hero__texto">
-            <p className="rotulo hero__sobre">Streetwear · Sorocaba — SP</p>
-            <h1 className="display">
-              Da rua,
-              <br />
-              pra <em>rua.</em>
-            </h1>
-            <p className="hero__sub">
-              Mais que uma camiseta: a linha ULTRA da Distrito015 e peças originais das marcas que a rua veste, sob encomenda.
-            </p>
-            <div className="hero__ctas">
-              <Link href="/loja" className="btn btn--primario">
-                Ver peças <IconeSeta size={18} />
-              </Link>
-              <Link href="/drop" className="btn btn--secundario">
-                Drop ULTRA
-              </Link>
-            </div>
-          </div>
-          <div className="hero__img">
-            <img src="/cenas/hero-logo.webp" alt="Logo Distrito015 com coroa, iluminado em azul" fetchPriority="high" />
-            <span className="marker hero__marker">
-              Mais que roupas,
-              <br />é um movimento.
+      <section className="intro">
+        <div className="container intro__in">
+          <h1 className="display intro__titulo revela-linhas">
+            <span className="revela-linhas__in">
+              <span className="linha">Da rua,</span>
+              <span className="linha">
+                pra <em>rua.</em>
+              </span>
             </span>
+          </h1>
+          <div className="intro__lado">
+            <p className="muted">Streetwear de Sorocaba — SP. Duas portas: a nossa linha e os originais que a rua veste.</p>
+            <span className="marker intro__marker">Mais que roupas, é um movimento.</span>
           </div>
         </div>
       </section>
 
-      <section className="beneficios" aria-label="Condições">
-        <div className="container beneficios__in">
-          <div className="beneficio">
-            <IconePix />
-            <div>
-              <strong>Pix na hora</strong>
-              <span>QR e copia-e-cola no site</span>
-            </div>
-          </div>
-          <div className="beneficio">
-            <IconeCadeado />
-            <div>
-              <strong>Compra segura</strong>
-              <span>Pagamento via Mercado Pago</span>
-            </div>
-          </div>
-          <div className="beneficio">
-            <IconeCaminhao />
-            <div>
-              <strong>Frete na hora</strong>
-              <span>Calcule pelo CEP no produto</span>
-            </div>
-          </div>
-          <div className="beneficio">
-            <IconeTroca />
-            <div>
-              <strong>Troca em 7 dias</strong>
-              <span>Não serviu? A gente resolve</span>
-            </div>
-          </div>
-        </div>
-      </section>
+      <DuasPortas produtos={produtos} />
+
+      {beneficios}
 
       <section className="secao">
         <div className="container">
           <div className="secao__topo">
-            <h2 className="secao__titulo display">Peças</h2>
+            <TituloSecao>Peças</TituloSecao>
             <Link href="/loja" className="rotulo muted" style={{ display: "inline-flex", gap: 8, alignItems: "center" }}>
               Ver todas <IconeSeta size={16} />
             </Link>
@@ -91,43 +129,23 @@ export default function Home() {
         </div>
       </section>
 
-      {proprias.length > 0 && (
-        <section className="secao" style={{ paddingTop: 0 }}>
-          <div className="container">
-            <div className="ultra">
-              <div className="ultra__texto">
-                <span className="rotulo" style={{ color: "var(--ouro-coroa)" }}>Linha própria · ULTRA</span>
-                <h2 className="display">Uma nova era começa.</h2>
-                <p className="muted" style={{ maxWidth: 420 }}>
-                  Peças desenhadas pela Distrito015: arte grande nas costas, assinatura pequena na frente, etiqueta ULTRA e patch West
-                  Universe na barra.
-                </p>
-                <div>
-                  <Link href={`/produto/${proprias[0].slug}`} className="btn btn--secundario">
-                    Ver {proprias[0].nome} <IconeSeta size={18} />
-                  </Link>
-                </div>
-              </div>
-              <div className="ultra__img">
-                <img src={`/produtos/${proprias[0].slug}/close.webp`} alt={`Detalhe da estampa da ${proprias[0].nome}`} loading="lazy" />
-              </div>
-            </div>
-          </div>
-        </section>
-      )}
-
       <section className="secao" style={{ paddingTop: 0 }}>
         <div className="container manifesto">
-          <div className="manifesto__img">
+          <div className="manifesto__img revela-img">
             <img src="/cenas/brutto.webp" alt="Brutto, o gnomo da Distrito015" loading="lazy" />
           </div>
           <div className="manifesto__texto">
             <span className="rotulo muted">Sobre a Distrito015</span>
-            <h2 className="display">Mais que roupas. É identidade.</h2>
-            <p className="muted">
+            <h2 className="display revela-linhas">
+              <span className="revela-linhas__in">
+                <span className="linha">Mais que roupas.</span>
+                <span className="linha">É identidade.</span>
+              </span>
+            </h2>
+            <p className="muted revela">
               Não é só sobre roupas. É sobre atitude, identidade e pertencimento. É a rua que nos veste, é a gente que faz acontecer.
             </p>
-            <ul className="manifesto__lista">
+            <ul className="manifesto__lista revela">
               <li>Respeito é tudo</li>
               <li>Sonhos, disciplina, resultados</li>
               <li>Distrito 015: Sorocaba — SP</li>
@@ -144,8 +162,15 @@ export default function Home() {
           <div className="lista">
             <div style={{ display: "grid", gap: 12 }}>
               <span className="rotulo" style={{ color: "var(--azul-neon)" }}>Prepara o esquema</span>
-              <h2 className="display">Drop ULTRA — Piloto</h2>
+              <h2 className="display">
+                <Decodifica texto="Drop ULTRA — Piloto" />
+              </h2>
               <p className="muted">Entre na lista e fique sabendo do drop antes de todo mundo.</p>
+              {loja.modo === "demo" && (
+                <Link href="/?previa=drop" className="link" style={{ fontSize: 13 }}>
+                  Ver a home no modo dia de drop (prévia)
+                </Link>
+              )}
             </div>
             <ListaEspera drop="ultra-piloto" />
           </div>

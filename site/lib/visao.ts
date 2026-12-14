@@ -12,6 +12,7 @@ export function visaoPublica(p: Pedido) {
     subtotalCentavos: p.subtotalCentavos,
     freteCentavos: p.freteCentavos,
     descontoCentavos: p.descontoCentavos,
+    descontoPixCentavos: p.descontoPixCentavos ?? 0,
     totalCentavos: p.totalCentavos,
     frete: p.frete,
     endereco: p.endereco,

@@ -6,13 +6,20 @@ import type { VisaoPedido } from "@/lib/visao";
 import { ROTULO_STATUS, type StatusPedido } from "@/lib/tipos";
 import { brl } from "@/lib/formato";
 import { waLinkPublico } from "@/lib/publico";
+import { Brutto } from "./Brutto";
 
 const TRILHA: StatusPedido[] = ["aguardando_pagamento", "pago", "encomendado", "postado", "entregue"];
 
-export function PedidoAcompanhar({ inicial, token }: { inicial: VisaoPedido; token: string }) {
+type Props = { inicial: VisaoPedido; token: string; pixMin: number; lembreteMin: number };
+
+export function PedidoAcompanhar({ inicial, token, pixMin, lembreteMin }: Props) {
   const [p, setP] = useState(inicial);
   const [copiado, setCopiado] = useState(false);
-  const [agora, setAgora] = useState(() => Date.now());
+  // Relógio só no navegador (evita diferença entre a hora do servidor e a do aparelho na hidratação).
+  const [agora, setAgora] = useState<number | null>(null);
+  useEffect(() => setAgora(Date.now()), []);
+  const [gerando, setGerando] = useState(false);
+  const [erroPix, setErroPix] = useState("");
 
   useEffect(() => {
     if (p.status !== "aguardando_pagamento") return;
@@ -32,8 +39,27 @@ export function PedidoAcompanhar({ inicial, token }: { inicial: VisaoPedido; tok
   const trilha = temRevenda ? TRILHA : TRILHA.filter((s) => s !== "encomendado");
   const idx = trilha.indexOf(p.status);
   const pix = p.pagamento.pix;
-  const restaMs = pix?.expiraEm ? new Date(pix.expiraEm).getTime() - agora : null;
+  const restaMs = pix?.expiraEm && agora !== null ? new Date(pix.expiraEm).getTime() - agora : null;
+  const venceu = p.status === "expirado" || (p.status === "aguardando_pagamento" && restaMs !== null && restaMs <= 0);
+  const urgente = restaMs !== null && restaMs > 0 && restaMs <= lembreteMin * 60_000;
+  const minutos = restaMs !== null ? Math.ceil(restaMs / 60_000) : 0;
   const wa = waLinkPublico(`Oi! Sobre o pedido ${p.id}.`);
+
+  async function novoPix() {
+    setGerando(true);
+    setErroPix("");
+    const r = await fetch("/api/pagamentos", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ pedidoId: p.id, token, novoPix: true }),
+    }).catch(() => null);
+    const d = r ? await r.json().catch(() => ({})) : {};
+    if (!r?.ok) setErroPix(d.erro ?? "Não deu para gerar o Pix agora.");
+    const atual = await fetch(`/api/pedidos/${p.id}?t=${token}`, { cache: "no-store" }).catch(() => null);
+    if (atual?.ok) setP(await atual.json());
+    setAgora(Date.now());
+    setGerando(false);
+  }
 
   async function aprovarDemo() {
     await fetch("/api/demo/aprovar", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pedidoId: p.id, token }) });
@@ -41,8 +67,9 @@ export function PedidoAcompanhar({ inicial, token }: { inicial: VisaoPedido; tok
     if (r.ok) setP(await r.json());
   }
 
-  const titulo =
-    p.status === "aguardando_pagamento"
+  const titulo = venceu
+    ? "O Pix venceu."
+    : p.status === "aguardando_pagamento"
       ? pix
         ? "Falta só o Pix."
         : "Aguardando pagamento."
@@ -57,21 +84,47 @@ export function PedidoAcompanhar({ inicial, token }: { inicial: VisaoPedido; tok
           <span className="rotulo muted">Pedido {p.id}</span>
           <h1 className="display" style={{ fontSize: "var(--fs-h1)" }}>{titulo}</h1>
           {p.status === "pago" && (
-            <p className="muted">
-              Pagamento aprovado. {temRevenda ? "Agora compramos a peça original na loja oficial. " : ""}Você recebe o rastreio em {p.cliente.email} quando postarmos.
-            </p>
+            <>
+              <p className="muted">
+                Pagamento aprovado. {temRevenda ? "Agora compramos a peça original na loja oficial. " : ""}Você recebe o rastreio em {p.cliente.email} quando postarmos.
+              </p>
+              <Brutto fala="Garantiu a sua. Agora é com a gente." tamanho={72} />
+            </>
           )}
-          {(p.status === "recusado" || p.status === "expirado") && (
+          {venceu && (
+            <div style={{ display: "grid", gap: 12 }}>
+              <Brutto fala="O Pix venceu, mas o pedido tá guardado. Gera outro aqui que eu seguro." tamanho={72} />
+              <button className="btn btn--primario" onClick={novoPix} disabled={gerando}>
+                {gerando ? "Gerando…" : `Gerar novo Pix · ${brl(p.subtotalCentavos + p.freteCentavos - p.descontoPixCentavos)}`}
+              </button>
+              {erroPix && <p className="campo__erro">{erroPix}</p>}
+            </div>
+          )}
+          {p.status === "recusado" && (
             <p className="aviso aviso--erro">
-              {p.status === "expirado" ? "O Pix expirou sem pagamento." : "O pagamento foi recusado."} Monte a sacola de novo para tentar outra vez{wa ? " ou fale com a gente no WhatsApp" : ""}.
+              O pagamento foi recusado. Monte a sacola de novo para tentar outra vez{wa ? " ou fale com a gente no WhatsApp" : ""}.
             </p>
           )}
           {p.pagamento.simulado && <p className="teste">PAGAMENTO SIMULADO — MODO DEMO</p>}
         </section>
 
-        {p.status === "aguardando_pagamento" && pix && (
-          <section className="etapa">
+        {p.status === "aguardando_pagamento" && pix && !venceu && (
+          <section className={`etapa${urgente ? " etapa--urgente" : ""}`}>
             <h2 className="rotulo">Pague com Pix</h2>
+            {restaMs !== null && restaMs > 0 && (
+              <div className="pix-tempo">
+                <div className="pix-tempo__topo">
+                  <span className="rotulo">Vale por mais</span>
+                  <strong className="mono">
+                    {Math.floor(restaMs / 60000)}:{String(Math.floor((restaMs % 60000) / 1000)).padStart(2, "0")}
+                  </strong>
+                </div>
+                <div className="pix-tempo__trilho" aria-hidden>
+                  <span style={{ width: `${Math.max(0, Math.min(100, (restaMs / (pixMin * 60_000)) * 100))}%` }} />
+                </div>
+                {urgente && <Brutto fala={`Corre: faltam ${minutos} min. Depois disso o Pix vence.`} tamanho={52} />}
+              </div>
+            )}
             <div className="pix">
               <div className="pix__qr">
                 {pix.qrCodeBase64 ? <img src={`data:image/png;base64,${pix.qrCodeBase64}`} alt="QR Code Pix" /> : <span>QR de teste<br />(modo demo)</span>}
@@ -90,11 +143,7 @@ export function PedidoAcompanhar({ inicial, token }: { inicial: VisaoPedido; tok
                 >
                   {copiado ? "Código copiado" : "Copiar código Pix"}
                 </button>
-                {restaMs !== null && restaMs > 0 && (
-                  <p className="fraco mono" style={{ fontSize: 13 }}>
-                    Vale por mais {Math.floor(restaMs / 60000)}:{String(Math.floor((restaMs % 60000) / 1000)).padStart(2, "0")}. Esta página atualiza sozinha.
-                  </p>
-                )}
+                <p className="fraco" style={{ fontSize: 13 }}>Esta página atualiza sozinha quando o Pix cair.</p>
                 {p.pagamento.simulado && (
                   <button className="btn btn--secundario" onClick={aprovarDemo}>Simular Pix recebido</button>
                 )}
@@ -137,7 +186,10 @@ export function PedidoAcompanhar({ inicial, token }: { inicial: VisaoPedido; tok
             <span className="mono">{brl(i.precoUnitCentavos * i.qtd)}</span>
           </div>
         ))}
-        <div className="linha-total"><span>Frete</span><span className="mono">{brl(p.freteCentavos)}</span></div>
+        <div className="linha-total"><span>Frete</span><span className="mono">{p.freteCentavos === 0 && p.frete.gratis ? "Grátis" : brl(p.freteCentavos)}</span></div>
+        {p.descontoCentavos > 0 && (
+          <div className="linha-total linha-pix"><span>Desconto no Pix</span><span className="mono">−{brl(p.descontoCentavos)}</span></div>
+        )}
         <div className="linha-total linha-total--grande"><span>Total</span><span className="mono">{brl(p.totalCentavos)}</span></div>
         {p.pagamento.metodo && (
           <p className="fraco" style={{ fontSize: 13 }}>

@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import type { ItemSacola } from "@/lib/tipos";
 import { brl } from "@/lib/formato";
+import { descontoPixItens, faltaFreteGratis } from "@/lib/precos";
 import { IconeFechar } from "./Icones";
+import { Brutto } from "./Brutto";
 
 export type ResumoProduto = {
   nome: string;
@@ -17,28 +19,78 @@ export type ResumoProduto = {
 };
 export type ResumoCatalogo = Record<string, ResumoProduto>;
 
+/** Regras comerciais que o navegador precisa mostrar (o servidor recalcula tudo no pedido). */
+export type Regras = {
+  descontoPixPct: number | null;
+  descontoPixTeste: boolean;
+  freteGratisMinCentavos: number | null;
+  freteGratisTeste: boolean;
+};
+
+type Adicionado = { id: number; nome: string; detalhe: string };
+
 type Ctx = {
   itens: ItemSacola[];
   catalogo: ResumoCatalogo;
+  regras: Regras;
   aberta: boolean;
   abrir: () => void;
   fechar: () => void;
-  adicionar: (i: ItemSacola) => void;
+  /** origem: elemento com a foto da peça, para a animação até a sacola */
+  adicionar: (i: ItemSacola, origem?: HTMLElement | null) => void;
   mudarQtd: (idx: number, qtd: number) => void;
   remover: (idx: number) => void;
   limpar: () => void;
   quantidade: number;
   subtotalCentavos: number;
+  descontoPixCentavos: number;
   pronta: boolean;
+  pulo: number; // muda a cada peça que chega na sacola (o número do ícone pula)
 };
 
 const SacolaCtx = createContext<Ctx | null>(null);
 const CHAVE = "d015_sacola_v1";
 
-export function SacolaProvider({ catalogo, children }: { catalogo: ResumoCatalogo; children: React.ReactNode }) {
+const semMovimento = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/** A foto da peça voa até o ícone da sacola. Resolve quando chega (ou na hora, sem animação). */
+function voarParaSacola(origem: HTMLElement | null | undefined): Promise<void> {
+  const alvo = document.querySelector<HTMLElement>("[data-alvo-sacola]");
+  const img = origem instanceof HTMLImageElement ? origem : origem?.querySelector("img");
+  if (!alvo || !img || semMovimento() || typeof img.animate !== "function") return Promise.resolve();
+  const a = img.getBoundingClientRect();
+  const b = alvo.getBoundingClientRect();
+  if (a.width === 0 || b.width === 0) return Promise.resolve();
+  const lado = Math.min(a.width, a.height, 260);
+  const x0 = a.left + a.width / 2 - lado / 2;
+  const y0 = a.top + a.height / 2 - lado / 2;
+  const voo = document.createElement("img");
+  voo.src = img.currentSrc || img.src;
+  voo.alt = "";
+  voo.className = "voo-sacola";
+  Object.assign(voo.style, { left: `${x0}px`, top: `${y0}px`, width: `${lado}px`, height: `${lado}px` });
+  document.body.appendChild(voo);
+  const dx = b.left + b.width / 2 - (x0 + lado / 2);
+  const dy = b.top + b.height / 2 - (y0 + lado / 2);
+  const fim = Math.max(0.08, 26 / lado);
+  const anim = voo.animate(
+    [
+      { transform: "translate(0, 0) scale(1) rotate(0deg)", opacity: 1 },
+      { transform: `translate(${dx * 0.35}px, ${dy * 0.35 - 80}px) scale(${(1 + fim) / 2.2}) rotate(-8deg)`, opacity: 1, offset: 0.45 },
+      { transform: `translate(${dx}px, ${dy}px) scale(${fim}) rotate(-14deg)`, opacity: 0.35 },
+    ],
+    { duration: 700, easing: "cubic-bezier(.55,0,.25,1)" }
+  );
+  const tirar = () => voo.remove();
+  return anim.finished.then(tirar, tirar);
+}
+
+export function SacolaProvider({ catalogo, regras, children }: { catalogo: ResumoCatalogo; regras: Regras; children: React.ReactNode }) {
   const [itens, setItens] = useState<ItemSacola[]>([]);
   const [aberta, setAberta] = useState(false);
   const [pronta, setPronta] = useState(false);
+  const [pulo, setPulo] = useState(0);
+  const [aviso, setAviso] = useState<Adicionado | null>(null);
 
   useEffect(() => {
     try {
@@ -66,23 +118,38 @@ export function SacolaProvider({ catalogo, children }: { catalogo: ResumoCatalog
     return () => window.removeEventListener("keydown", esc);
   }, [aberta]);
 
-  const adicionar = useCallback((novo: ItemSacola) => {
-    setItens((atual) => {
-      const i = atual.findIndex((x) => x.slug === novo.slug && x.cor === novo.cor && x.tamanho === novo.tamanho);
-      if (i >= 0) return atual.map((x, n) => (n === i ? { ...x, qtd: Math.min(10, x.qtd + novo.qtd) } : x));
-      return [...atual, novo];
-    });
-    setAberta(true);
-  }, []);
+  // Confirma a adição sem abrir nada por cima da página: a peça voa, o número pula e um aviso curto aparece.
+  const adicionar = useCallback(
+    (novo: ItemSacola, origem?: HTMLElement | null) => {
+      setItens((atual) => {
+        const i = atual.findIndex((x) => x.slug === novo.slug && x.cor === novo.cor && x.tamanho === novo.tamanho);
+        if (i >= 0) return atual.map((x, n) => (n === i ? { ...x, qtd: Math.min(10, x.qtd + novo.qtd) } : x));
+        return [...atual, novo];
+      });
+      const p = catalogo[novo.slug];
+      const cor = p?.cores.find((c) => c.id === novo.cor)?.nome ?? novo.cor;
+      voarParaSacola(origem).then(() => {
+        setPulo((n) => n + 1);
+        setAviso({ id: Date.now(), nome: p?.nome ?? novo.slug, detalhe: `${cor} · ${novo.tamanho}` });
+      });
+    },
+    [catalogo]
+  );
 
   const valor = useMemo<Ctx>(() => {
-    const subtotal = itens.reduce((s, i) => s + (catalogo[i.slug]?.precoCentavos ?? 0) * i.qtd, 0);
+    const linhas = itens.map((i) => ({ precoUnitCentavos: catalogo[i.slug]?.precoCentavos ?? 0, qtd: i.qtd }));
+    const subtotal = linhas.reduce((s, l) => s + l.precoUnitCentavos * l.qtd, 0);
     return {
       itens,
       catalogo,
+      regras,
       aberta,
       pronta,
-      abrir: () => setAberta(true),
+      pulo,
+      abrir: () => {
+        setAviso(null);
+        setAberta(true);
+      },
       fechar: () => setAberta(false),
       adicionar,
       mudarQtd: (idx, qtd) => setItens((a) => a.map((x, n) => (n === idx ? { ...x, qtd: Math.max(1, Math.min(10, qtd)) } : x))),
@@ -90,12 +157,14 @@ export function SacolaProvider({ catalogo, children }: { catalogo: ResumoCatalog
       limpar: () => setItens([]),
       quantidade: itens.reduce((s, i) => s + i.qtd, 0),
       subtotalCentavos: subtotal,
+      descontoPixCentavos: descontoPixItens(linhas, regras.descontoPixPct),
     };
-  }, [itens, catalogo, aberta, pronta, adicionar]);
+  }, [itens, catalogo, regras, aberta, pronta, pulo, adicionar]);
 
   return (
     <SacolaCtx.Provider value={valor}>
       {children}
+      <AvisoAdicionado aviso={aviso} fechar={() => setAviso(null)} abrir={valor.abrir} />
       <SacolaDrawer />
     </SacolaCtx.Provider>
   );
@@ -105,6 +174,63 @@ export function useSacola() {
   const c = useContext(SacolaCtx);
   if (!c) throw new Error("useSacola fora do SacolaProvider");
   return c;
+}
+
+function AvisoAdicionado({ aviso, fechar, abrir }: { aviso: Adicionado | null; fechar: () => void; abrir: () => void }) {
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [topo, setTopo] = useState(72);
+  useEffect(() => {
+    if (!aviso) return;
+    // Logo abaixo do header, onde quer que ele esteja (no topo da página há as faixas de aviso).
+    const h = document.querySelector(".header")?.getBoundingClientRect();
+    if (h) setTopo(Math.max(8, h.bottom + 8));
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(fechar, 5000);
+    return () => {
+      if (timer.current) clearTimeout(timer.current);
+    };
+  }, [aviso, fechar]);
+  return (
+    <div className="aviso-add-area" aria-live="polite" style={{ top: topo }}>
+      {aviso && (
+        <div key={aviso.id} className="aviso-add" role="status">
+          <div style={{ display: "grid", gap: 2, minWidth: 0 }}>
+            <span className="rotulo" style={{ color: "var(--azul-neon)" }}>Na sacola</span>
+            <strong className="aviso-add__nome">{aviso.nome}</strong>
+            <span className="fraco" style={{ fontSize: 13 }}>{aviso.detalhe}</span>
+          </div>
+          <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+            <button className="btn btn--secundario btn--mini" onClick={abrir}>Ver sacola</button>
+            <Link className="btn btn--primario btn--mini" href="/checkout" onClick={fechar}>Finalizar</Link>
+            <button className="icone-btn" onClick={fechar} aria-label="Fechar aviso"><IconeFechar size={18} /></button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Barra "faltam R$ X para frete grátis". Some se a marca não definiu o mínimo. */
+export function BarraFreteGratis({ subtotalCentavos }: { subtotalCentavos: number }) {
+  const { regras } = useSacola();
+  const falta = faltaFreteGratis(subtotalCentavos, regras.freteGratisMinCentavos);
+  if (falta === null || !regras.freteGratisMinCentavos) return null;
+  const pct = Math.min(100, Math.round((subtotalCentavos / regras.freteGratisMinCentavos) * 100));
+  return (
+    <div className={`frete-gratis${falta === 0 ? " frete-gratis--ok" : ""}`}>
+      <p>
+        {falta === 0 ? (
+          <><strong>Frete grátis liberado</strong> na opção mais econômica.</>
+        ) : (
+          <>Faltam <strong className="mono">{brl(falta)}</strong> para frete grátis.</>
+        )}
+        {regras.freteGratisTeste && <span className="teste" style={{ marginLeft: 8 }}>VALOR DE TESTE</span>}
+      </p>
+      <div className="frete-gratis__trilho" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label="Progresso até o frete grátis">
+        <span style={{ width: `${pct}%` }} />
+      </div>
+    </div>
+  );
 }
 
 function SacolaDrawer() {
@@ -125,8 +251,7 @@ function SacolaDrawer() {
         {s.itens.length === 0 ? (
           <div className="drawer__lista">
             <div className="vazio">
-              <img src="/cenas/brutto.webp" alt="Brutto, o gnomo da Distrito015" />
-              <p>Sacola vazia. O Brutto tá de olho.</p>
+              <Brutto fala="Sacola vazia. Tô de olho." tamanho={88} />
               <Link href="/loja" className="btn btn--secundario" onClick={s.fechar}>
                 Ver peças
               </Link>
@@ -134,6 +259,9 @@ function SacolaDrawer() {
           </div>
         ) : (
           <>
+            <div style={{ padding: "16px 20px 0" }}>
+              <BarraFreteGratis subtotalCentavos={s.subtotalCentavos} />
+            </div>
             <ul className="drawer__lista" style={{ listStyle: "none", margin: 0 }}>
               {s.itens.map((i, idx) => {
                 const p = s.catalogo[i.slug];
@@ -173,6 +301,12 @@ function SacolaDrawer() {
                 <span>Subtotal</span>
                 <strong className="mono" style={{ color: "var(--texto)" }}>{brl(s.subtotalCentavos)}</strong>
               </div>
+              {s.descontoPixCentavos > 0 && (
+                <div className="linha-total linha-pix">
+                  <span>No Pix ({s.regras.descontoPixPct}% off nas peças)</span>
+                  <strong className="mono">{brl(s.subtotalCentavos - s.descontoPixCentavos)}</strong>
+                </div>
+              )}
               <p className="fraco" style={{ fontSize: 13 }}>Frete calculado no próximo passo, antes do pagamento.</p>
               {temTeste && <span className="teste">CONTÉM PREÇO DE TESTE</span>}
               <Link href="/checkout" className="btn btn--primario btn--bloco" onClick={s.fechar}>

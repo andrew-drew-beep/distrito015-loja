@@ -19,6 +19,11 @@ export default async function AdminPedido(props: { params: Promise<{ id: string 
   const revenda = p.itens.filter((i) => i.tipo === "revenda");
   const waCliente = `https://wa.me/55${p.cliente.telefone}?text=${encodeURIComponent(`Oi ${p.cliente.nome.split(" ")[0]}! Aqui é da Distrito015, sobre o pedido ${p.id}.`)}`;
   const linkCliente = `${loja.siteUrl}/pedido/${p.id}?t=${p.tokenAcesso}`;
+  // Lembrete manual de Pix no WhatsApp (o automático vai por e-mail).
+  const pixPendente = p.status === "aguardando_pagamento" && p.pagamento.metodo === "pix";
+  const waLembrete = `https://wa.me/55${p.cliente.telefone}?text=${encodeURIComponent(
+    `Oi ${p.cliente.nome.split(" ")[0]}! Aqui é da Distrito015. Seu pedido ${p.id} tá reservado, falta só o Pix. É só abrir: ${linkCliente}`
+  )}`;
 
   return (
     <div className="container admin">
@@ -47,6 +52,9 @@ export default async function AdminPedido(props: { params: Promise<{ id: string 
                   </tr>
                 ))}
                 <tr><td>Frete · {p.frete.nome}{p.frete.prazoDias ? ` (${p.frete.prazoDias} d.u.)` : ""}</td><td className="mono" style={{ textAlign: "right" }}>{brl(p.freteCentavos)}</td></tr>
+                {p.descontoCentavos > 0 && (
+                  <tr><td>Desconto no Pix</td><td className="mono" style={{ textAlign: "right" }}>−{brl(p.descontoCentavos)}</td></tr>
+                )}
                 <tr><td><strong>Total</strong></td><td className="mono" style={{ textAlign: "right" }}><strong>{brl(p.totalCentavos)}</strong></td></tr>
               </tbody>
             </table>
@@ -61,6 +69,16 @@ export default async function AdminPedido(props: { params: Promise<{ id: string 
             <p>{p.cliente.email} · <a className="link" href={waCliente} target="_blank" rel="noopener">{formatarTelefone(p.cliente.telefone)}</a></p>
             <p className="muted">{p.endereco.rua}, {p.endereco.numero} {p.endereco.complemento} — {p.endereco.bairro}, {p.endereco.cidade}/{p.endereco.uf} · CEP {p.endereco.cep}</p>
             <p className="fraco" style={{ fontSize: 13 }}>Link do cliente: <a className="link" href={linkCliente}>{linkCliente}</a></p>
+            {pixPendente && (
+              <p style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
+                <a className="btn btn--secundario btn--mini" href={waLembrete} target="_blank" rel="noopener">Lembrar do Pix no WhatsApp</a>
+                <span className="fraco" style={{ fontSize: 13 }}>
+                  {p.pagamento.lembreteEnviadoEm
+                    ? `Lembrete por e-mail enviado em ${new Date(p.pagamento.lembreteEnviadoEm).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", timeStyle: "short" })}`
+                    : "Lembrete por e-mail ainda não enviado"}
+                </span>
+              </p>
+            )}
             {Object.keys(p.origem).length > 0 && <p className="fraco" style={{ fontSize: 13 }}>Origem: {Object.entries(p.origem).map(([k, v]) => `${k}=${v}`).join(" · ")}</p>}
           </div>
 

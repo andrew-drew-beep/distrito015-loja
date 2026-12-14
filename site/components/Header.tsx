@@ -11,6 +11,7 @@ const NAV = [
   { href: "/", rotulo: "Início" },
   { href: "/loja", rotulo: "Loja" },
   { href: "/drop", rotulo: "Drop ULTRA" },
+  { href: "/arquivo", rotulo: "Arquivo" },
   { href: "/sobre", rotulo: "Sobre" },
 ];
 
@@ -45,9 +46,13 @@ export function Header() {
                 <IconeWhats />
               </a>
             )}
-            <button className="icone-btn" onClick={s.abrir} aria-label={`Sacola, ${s.quantidade} itens`}>
-              <IconeSacola />
-              {s.pronta && s.quantidade > 0 && <span className="contador-sacola">{s.quantidade}</span>}
+            <button className="icone-btn" onClick={s.abrir} aria-label={`Sacola, ${s.quantidade} itens`} data-alvo-sacola>
+              <span key={s.pulo} className={s.pulo > 0 ? "sacola-icone sacola-icone--pulo" : "sacola-icone"}>
+                <IconeSacola />
+              </span>
+              {s.pronta && s.quantidade > 0 && (
+                <span key={`n${s.pulo}`} className={`contador-sacola${s.pulo > 0 ? " contador-sacola--pulo" : ""}`}>{s.quantidade}</span>
+              )}
             </button>
           </div>
         </div>

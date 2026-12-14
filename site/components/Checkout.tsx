@@ -4,7 +4,8 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import { useSacola } from "./Sacola";
+import { BarraFreteGratis, useSacola } from "./Sacola";
+import { Brutto } from "./Brutto";
 import { brl, cpfValido, formatarCep, formatarCpf, formatarTelefone, soDigitos } from "@/lib/formato";
 import type { OpcaoFrete } from "@/lib/tipos";
 import { IconeCadeado, IconeCartao, IconePix } from "./Icones";
@@ -12,7 +13,8 @@ import { IconeCadeado, IconeCartao, IconePix } from "./Icones";
 const PagamentoMP = dynamic(() => import("./PagamentoMP"), { ssr: false });
 
 type Props = { pagamentoReal: boolean; publicKey: string | null; maxParcelas: number };
-type Pedido = { id: string; token: string; totalCentavos: number; email: string };
+type Pedido = { id: string; token: string; totalCentavos: number; descontoPixCentavos: number; email: string };
+type Metodo = "pix" | "cartao";
 
 const UFS = "AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO".split(" ");
 
@@ -28,10 +30,15 @@ export function Checkout({ pagamentoReal, publicKey, maxParcelas }: Props) {
   const [enviando, setEnviando] = useState(false);
   const [erroGeral, setErroGeral] = useState("");
   const [pedido, setPedido] = useState<Pedido | null>(null);
+  const [metodo, setMetodo] = useState<Metodo | null>(null);
 
   const set = (k: keyof typeof f, v: string) => setF((x) => ({ ...x, [k]: v }));
   const frete = opcoes?.find((o) => o.id === freteId) ?? null;
-  const total = s.subtotalCentavos + (frete?.precoCentavos ?? 0);
+  // Antes do pedido: conta do navegador. Depois: valores que o servidor devolveu.
+  const totalCartao = pedido ? pedido.totalCentavos : s.subtotalCentavos + (frete?.precoCentavos ?? 0);
+  const descontoPix = pedido ? pedido.descontoPixCentavos : s.descontoPixCentavos;
+  const totalPix = totalCartao - descontoPix;
+  const total = metodo === "pix" ? totalPix : totalCartao;
   const assinatura = useMemo(() => JSON.stringify(s.itens), [s.itens]);
 
   // CEP completo → ViaCEP preenche o endereço e o frete é cotado
@@ -136,8 +143,7 @@ export function Checkout({ pagamentoReal, publicKey, maxParcelas }: Props) {
   if (s.pronta && s.itens.length === 0 && !pedido) {
     return (
       <div className="vazio" style={{ padding: "96px 0" }}>
-        <img src="/cenas/brutto.webp" alt="" />
-        <p>Sacola vazia. O Brutto tá de olho.</p>
+        <Brutto fala="Sacola vazia. Escolhe uma peça que eu te espero aqui." tamanho={96} />
         <Link className="btn btn--primario" href="/loja">Ver peças</Link>
       </div>
     );
@@ -204,7 +210,14 @@ export function Checkout({ pagamentoReal, publicKey, maxParcelas }: Props) {
                   </span>
                 </span>
                 <span style={{ display: "grid", justifyItems: "end", gap: 4 }}>
-                  <strong className="mono">{brl(o.precoCentavos)}</strong>
+                  {o.gratis ? (
+                    <span style={{ display: "grid", justifyItems: "end" }}>
+                      <strong style={{ color: "var(--sucesso)" }}>Grátis</strong>
+                      {o.precoOriginalCentavos ? <s className="fraco mono" style={{ fontSize: 12 }}>{brl(o.precoOriginalCentavos)}</s> : null}
+                    </span>
+                  ) : (
+                    <strong className="mono">{brl(o.precoCentavos)}</strong>
+                  )}
                   {o.teste && <span className="teste">TESTE</span>}
                 </span>
               </label>
@@ -226,7 +239,7 @@ export function Checkout({ pagamentoReal, publicKey, maxParcelas }: Props) {
           {erros.aceite && <span className="campo__erro">{erros.aceite}</span>}
           {!pedido && (
             <button className="btn btn--primario btn--bloco" disabled={enviando}>
-              {enviando ? "Registrando pedido…" : `Ir para o pagamento · ${brl(total)}`}
+              {enviando ? "Registrando pedido…" : "Escolher forma de pagamento"}
             </button>
           )}
           {erroGeral && !pedido && <p className="aviso aviso--erro">{erroGeral}</p>}
@@ -236,11 +249,44 @@ export function Checkout({ pagamentoReal, publicKey, maxParcelas }: Props) {
           <section className="etapa" id="pagamento" style={{ marginTop: 16 }}>
             <h2 className="etapa__titulo rotulo"><span className="etapa__num">3</span> Pagamento · pedido {pedido.id}</h2>
             {erroGeral && <p className="aviso aviso--erro">{erroGeral}</p>}
-            {pagamentoReal && publicKey ? (
-              <PagamentoMP publicKey={publicKey} totalCentavos={pedido.totalCentavos} email={pedido.email} maxParcelas={maxParcelas} enviar={(formData) => pagar({ formData })} />
-            ) : (
-              <PagamentoDemo pagar={(m) => pagar({ simular: m })} />
-            )}
+            <div className="metodos-escolha" role="radiogroup" aria-label="Forma de pagamento">
+              <button type="button" role="radio" aria-checked={metodo === "pix"} className="metodo-op" onClick={() => setMetodo("pix")}>
+                <IconePix />
+                <span className="metodo-op__txt">
+                  <strong>Pix</strong>
+                  <small>{descontoPix > 0 ? `${s.regras.descontoPixPct}% off nas peças · aprova na hora` : "Aprova na hora"}</small>
+                </span>
+                <span className="metodo-op__valor">
+                  <strong className="mono">{brl(totalPix)}</strong>
+                  {descontoPix > 0 && <s className="fraco mono">{brl(totalCartao)}</s>}
+                </span>
+              </button>
+              <button type="button" role="radio" aria-checked={metodo === "cartao"} className="metodo-op" onClick={() => setMetodo("cartao")}>
+                <IconeCartao />
+                <span className="metodo-op__txt">
+                  <strong>Cartão de crédito</strong>
+                  <small>Em até {maxParcelas}x</small>
+                </span>
+                <span className="metodo-op__valor">
+                  <strong className="mono">{brl(totalCartao)}</strong>
+                </span>
+              </button>
+            </div>
+            {descontoPix > 0 && s.regras.descontoPixTeste && <span className="teste">DESCONTO PIX DE TESTE</span>}
+            {metodo &&
+              (pagamentoReal && publicKey ? (
+                <PagamentoMP
+                  key={metodo}
+                  metodo={metodo}
+                  publicKey={publicKey}
+                  totalCentavos={metodo === "pix" ? totalPix : totalCartao}
+                  email={pedido.email}
+                  maxParcelas={maxParcelas}
+                  enviar={(formData) => pagar({ formData })}
+                />
+              ) : (
+                <PagamentoDemo metodo={metodo} total={total} pagar={(m) => pagar({ simular: m })} />
+              ))}
             <p className="fraco" style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 13 }}>
               <IconeCadeado size={16} /> Pagamento processado pelo Mercado Pago. Não guardamos dados de cartão.
             </p>
@@ -250,6 +296,7 @@ export function Checkout({ pagamentoReal, publicKey, maxParcelas }: Props) {
 
       <aside className="checkout__resumo" aria-label="Resumo do pedido">
         <h2 className="rotulo">Resumo do pedido</h2>
+        <BarraFreteGratis subtotalCentavos={s.subtotalCentavos} />
         <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
           {s.itens.map((i) => {
             const p = s.catalogo[i.slug];
@@ -268,8 +315,20 @@ export function Checkout({ pagamentoReal, publicKey, maxParcelas }: Props) {
           })}
         </ul>
         <div className="linha-total"><span>Subtotal</span><span className="mono">{brl(s.subtotalCentavos)}</span></div>
-        <div className="linha-total"><span>Frete</span><span className="mono">{frete ? brl(frete.precoCentavos) : "—"}</span></div>
-        <div className="linha-total linha-total--grande"><span>Total</span><span className="mono">{brl(total)}</span></div>
+        <div className="linha-total">
+          <span>Frete</span>
+          <span className="mono">{frete ? (frete.gratis ? "Grátis" : brl(frete.precoCentavos)) : "—"}</span>
+        </div>
+        {metodo === "pix" && descontoPix > 0 && (
+          <div className="linha-total linha-pix"><span>Desconto no Pix</span><span className="mono">−{brl(descontoPix)}</span></div>
+        )}
+        <div className="linha-total linha-total--grande">
+          <span>Total{metodo ? (metodo === "pix" ? " no Pix" : " no cartão") : ""}</span>
+          <span className="mono">{brl(total)}</span>
+        </div>
+        {!metodo && descontoPix > 0 && (
+          <div className="linha-total linha-pix"><span>No Pix</span><span className="mono">{brl(totalPix)}</span></div>
+        )}
         <div style={{ display: "flex", gap: 14, color: "var(--texto-3)", fontSize: 12, alignItems: "center" }}>
           <span style={{ display: "inline-flex", gap: 6, alignItems: "center" }}><IconePix size={16} /> Pix</span>
           <span style={{ display: "inline-flex", gap: 6, alignItems: "center" }}><IconeCartao size={16} /> Cartão em até {maxParcelas}x</span>
@@ -280,12 +339,12 @@ export function Checkout({ pagamentoReal, publicKey, maxParcelas }: Props) {
   );
 }
 
-function PagamentoDemo({ pagar }: { pagar: (m: "pix" | "cartao") => Promise<void> }) {
+function PagamentoDemo({ metodo, total, pagar }: { metodo: Metodo; total: number; pagar: (m: Metodo) => Promise<void> }) {
   const [ocupado, setOcupado] = useState(false);
-  const ir = async (m: "pix" | "cartao") => {
+  const ir = async () => {
     setOcupado(true);
     try {
-      await pagar(m);
+      await pagar(metodo);
     } catch {
       setOcupado(false);
     }
@@ -293,12 +352,12 @@ function PagamentoDemo({ pagar }: { pagar: (m: "pix" | "cartao") => Promise<void
   return (
     <div style={{ display: "grid", gap: 12 }}>
       <p className="aviso aviso--ouro">
-        Modo demonstração: as chaves do Mercado Pago não estão configuradas. Aqui entra o Payment Brick (Pix com QR + cartão). Nada é cobrado.
+        Modo demonstração: as chaves do Mercado Pago não estão configuradas. Aqui entra o Payment Brick só com {metodo === "pix" ? "o Pix" : "o cartão"}. Nada é cobrado.
       </p>
-      <div className="metodos">
-        <button type="button" className="metodo" disabled={ocupado} onClick={() => ir("pix")}><IconePix /> Pix (simulado)</button>
-        <button type="button" className="metodo" disabled={ocupado} onClick={() => ir("cartao")}><IconeCartao /> Cartão (simulado)</button>
-      </div>
+      <button type="button" className="btn btn--primario btn--bloco" disabled={ocupado} onClick={ir}>
+        {metodo === "pix" ? <IconePix size={18} /> : <IconeCartao size={18} />}
+        {metodo === "pix" ? `Gerar Pix (simulado) · ${brl(total)}` : `Pagar com cartão (simulado) · ${brl(total)}`}
+      </button>
     </div>
   );
 }

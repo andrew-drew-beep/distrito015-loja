@@ -22,6 +22,7 @@ export function Rodape() {
               <li><Link href="/loja?linha=distrito015">Distrito015</Link></li>
               <li><Link href="/loja?linha=originais">Originais</Link></li>
               <li><Link href="/drop">Drop ULTRA</Link></li>
+              <li><Link href="/arquivo">Arquivo de drops</Link></li>
             </ul>
           </div>
           <div>

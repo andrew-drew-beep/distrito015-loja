@@ -1,11 +1,11 @@
 import Link from "next/link";
+import { Brutto } from "@/components/Brutto";
 
 export default function NaoEncontrado() {
   return (
-    <div className="container" style={{ padding: "96px 0", display: "grid", gap: 20, justifyItems: "center", textAlign: "center" }}>
-      <img src="/cenas/brutto.webp" alt="Brutto, o gnomo da Distrito015" style={{ width: 220, border: "1px solid var(--linha)" }} />
+    <div className="container" style={{ padding: "96px 0", display: "grid", gap: 24, justifyItems: "center", textAlign: "center" }}>
       <h1 className="display" style={{ fontSize: "var(--fs-h1)" }}>Essa rua não existe.</h1>
-      <p className="muted">O Brutto procurou e não achou essa página.</p>
+      <Brutto fala="Procurei por tudo e não achei essa página. Bora voltar pra loja?" tamanho={96} />
       <Link className="btn btn--primario" href="/loja">Voltar pra loja</Link>
     </div>
   );

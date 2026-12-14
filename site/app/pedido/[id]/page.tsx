@@ -4,6 +4,7 @@ import { buscarPedido } from "@/lib/store";
 import { sincronizarComMP } from "@/lib/pedidos";
 import { visaoPublica } from "@/lib/visao";
 import { PedidoAcompanhar } from "@/components/PedidoAcompanhar";
+import { loja } from "@/lib/config";
 
 export const metadata: Metadata = { title: "Seu pedido", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -25,7 +26,7 @@ export default async function PaginaPedido(props: { params: Promise<{ id: string
   }
   return (
     <div className="container">
-      <PedidoAcompanhar inicial={visaoPublica(p)} token={t} />
+      <PedidoAcompanhar inicial={visaoPublica(p)} token={t} pixMin={loja.pixExpiraMin} lembreteMin={loja.pixLembreteMin} />
     </div>
   );
 }

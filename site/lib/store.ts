@@ -18,9 +18,15 @@ function supabase() {
   return sb;
 }
 
-type Mem = { pedidos: Map<string, Pedido>; lista: { email: string; whatsapp: string | null; drop: string; em: string }[] };
+export type PedidoAviseMe = { slug: string; cor: string; tamanho: string; email: string | null; whatsapp: string | null; em: string };
+type Mem = {
+  pedidos: Map<string, Pedido>;
+  lista: { email: string; whatsapp: string | null; drop: string; em: string }[];
+  aviseMe: PedidoAviseMe[];
+};
 const g = globalThis as unknown as { __d015?: Mem };
-const mem: Mem = (g.__d015 ??= { pedidos: new Map(), lista: [] });
+const mem: Mem = (g.__d015 ??= { pedidos: new Map(), lista: [], aviseMe: [] });
+mem.aviseMe ??= [];
 
 export const persistenciaReal = () => supabase() !== null;
 
@@ -164,4 +170,43 @@ export async function contarLista(drop: string): Promise<number> {
   if (!db) return mem.lista.filter((l) => l.drop === drop).length;
   const { count } = await db.from("lista_espera").select("*", { count: "exact", head: true }).eq("drop", drop);
   return count ?? 0;
+}
+
+// ---------- avise-me (tamanho esgotado) ----------
+export async function registrarAviseMe(a: Omit<PedidoAviseMe, "em">) {
+  const db = supabase();
+  const em = new Date().toISOString();
+  const contato = a.email ?? a.whatsapp ?? "";
+  if (!db) {
+    const igual = (x: PedidoAviseMe) =>
+      x.slug === a.slug && x.cor === a.cor && x.tamanho === a.tamanho && (x.email ?? x.whatsapp) === contato;
+    if (!mem.aviseMe.some(igual)) mem.aviseMe.push({ ...a, em });
+    return;
+  }
+  const { error } = await db
+    .from("avise_me")
+    .upsert({ ...a, contato, criado_em: em }, { onConflict: "slug,cor,tamanho,contato" });
+  if (error) throw new Error(`Supabase: ${error.message}`);
+}
+
+/** Demanda por peça/cor/tamanho, para o painel. */
+export async function demandaAviseMe(): Promise<{ slug: string; cor: string; tamanho: string; total: number; ultimo: string }[]> {
+  const db = supabase();
+  let linhas: { slug: string; cor: string; tamanho: string; criado_em?: string; em?: string }[];
+  if (!db) linhas = mem.aviseMe;
+  else {
+    const { data, error } = await db.from("avise_me").select("slug,cor,tamanho,criado_em").is("avisado_em", null).limit(5000);
+    if (error) throw new Error(`Supabase: ${error.message}`);
+    linhas = data ?? [];
+  }
+  const grupos = new Map<string, { slug: string; cor: string; tamanho: string; total: number; ultimo: string }>();
+  for (const l of linhas) {
+    const k = `${l.slug}|${l.cor}|${l.tamanho}`;
+    const quando = l.criado_em ?? l.em ?? "";
+    const gq = grupos.get(k) ?? { slug: l.slug, cor: l.cor, tamanho: l.tamanho, total: 0, ultimo: quando };
+    gq.total += 1;
+    if (quando > gq.ultimo) gq.ultimo = quando;
+    grupos.set(k, gq);
+  }
+  return [...grupos.values()].sort((a, b) => b.total - a.total);
 }

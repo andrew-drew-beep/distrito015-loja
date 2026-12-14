@@ -11,7 +11,16 @@ export async function POST(req: Request) {
     const pedido = await montarPedido(b);
     await salvarPedido(pedido);
     emailPedidoRecebido(pedido).catch(console.error);
-    return ok({ id: pedido.id, token: pedido.tokenAcesso, totalCentavos: pedido.totalCentavos, email: pedido.cliente.email }, 201);
+    return ok(
+      {
+        id: pedido.id,
+        token: pedido.tokenAcesso,
+        totalCentavos: pedido.totalCentavos,
+        descontoPixCentavos: pedido.descontoPixCentavos,
+        email: pedido.cliente.email,
+      },
+      201
+    );
   } catch (e) {
     if (e instanceof ErroPedido || e instanceof ErroFrete) return erro(e.message, 422);
     console.error(e);

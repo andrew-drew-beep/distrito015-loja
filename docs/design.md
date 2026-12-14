@@ -177,6 +177,17 @@ Peças de outras marcas (revenda de originais, ver ETAPAS.md, D1): a marca apare
 - Sem scroll-jacking. Sem animação que atrase o botão de compra.
 - `prefers-reduced-motion`: desliga pulsação, parallax e troca automática de banner.
 
+**Personalização v2 (escolhida no painel de referências):**
+
+| Efeito | Onde | Regra |
+|---|---|---|
+| Revelar na rolagem | títulos de seção (linha a linha), cards, fotos editoriais | Só CSS (`animation-timeline: view()`). Sobe 32 px + opacidade; foto entra de 1,14 → 1. Nunca na galeria do produto |
+| Texto que se decodifica | títulos das portas, drop, contador, carimbo ESGOTADO | 450–900 ms, resolve da esquerda para a direita, letras temporárias em `--azul-neon`. Largura de cada letra travada |
+| Peça voa para a sacola | botão "Adicionar" | 700 ms em arco até o ícone; o número pula 560 ms. Sem drawer automático |
+| Portas da home | ULTRA × Originais | Mesmo tamanho de título (10,5 % da largura da porta). Hover abre a porta para 1,22 fr em 600 ms |
+| Lupa | foto principal do produto | Círculo de 210 px, zoom 2,6×, borda `--azul-neon`. Toque abre tela cheia |
+| Brutto como guia | sacola vazia, 404, tabela de medidas, Pix perto de vencer, pedido pago, arquivo vazio | Avatar redondo + balão; fala curta, primeira pessoa |
+
 ---
 
 ## 11. Voz

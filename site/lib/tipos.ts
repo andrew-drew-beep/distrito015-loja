@@ -42,6 +42,8 @@ export type OpcaoFrete = {
   precoCentavos: number;
   prazoDias: number | null;
   teste: boolean;
+  gratis?: boolean; // frete grátis aplicado pelo valor mínimo
+  precoOriginalCentavos?: number;
 };
 
 export type Pedido = {
@@ -63,8 +65,9 @@ export type Pedido = {
   itens: ItemPedido[];
   subtotalCentavos: number;
   freteCentavos: number;
-  descontoCentavos: number;
-  totalCentavos: number;
+  descontoCentavos: number; // aplicado (hoje só o do Pix, quando o pagamento é Pix)
+  descontoPixCentavos: number; // quanto o Pix desconta neste pedido (0 = sem desconto)
+  totalCentavos: number; // total a cobrar no método escolhido
   frete: OpcaoFrete;
   pagamento: {
     metodo?: "pix" | "cartao" | "outro";
@@ -74,6 +77,7 @@ export type Pedido = {
     parcelas?: number;
     pix?: { qrCode: string; qrCodeBase64: string | null; ticketUrl: string | null; expiraEm: string | null };
     simulado?: boolean;
+    lembreteEnviadoEm?: string; // e-mail de "Pix vencendo" já enviado
   };
   rastreio: string | null;
   compraOficial: string | null; // nº do pedido / NF da loja oficial (revenda)

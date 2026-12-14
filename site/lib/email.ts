@@ -39,7 +39,7 @@ ${p.itens
   )
   .join("")}
 <tr><td style="padding:8px 0">Frete (${p.frete.nome})</td><td style="text-align:right">${brl(p.freteCentavos)}</td></tr>
-${p.descontoCentavos ? `<tr><td style="padding:8px 0">Desconto</td><td style="text-align:right">−${brl(p.descontoCentavos)}</td></tr>` : ""}
+${p.descontoCentavos ? `<tr><td style="padding:8px 0">Desconto no Pix</td><td style="text-align:right">−${brl(p.descontoCentavos)}</td></tr>` : ""}
 <tr><td style="padding:8px 0;font-weight:bold">Total</td><td style="text-align:right;font-weight:bold">${brl(p.totalCentavos)}</td></tr>
 </table>`;
 
@@ -92,5 +92,20 @@ export async function emailStatus(p: Pedido) {
     p.cliente.email,
     `Pedido ${p.id}: ${ROTULO_STATUS[p.status]}`,
     casca(ROTULO_STATUS[p.status], `${extra}<p><a style="color:#4D86FF" href="${link(p)}">Acompanhar pedido</a></p>`)
+  );
+}
+
+export async function emailLembretePix(p: Pedido, minutos: number) {
+  const pix = p.pagamento.pix;
+  await enviar(
+    p.cliente.email,
+    `Seu Pix vence em ${minutos} min — pedido ${p.id}`,
+    casca(
+      `Falta só o Pix.`,
+      `<p>O Pix do pedido <strong>${p.id}</strong> vence em ${minutos} minutos. Depois disso, a reserva cai.</p>
+       ${tabelaItens(p)}
+       ${pix?.qrCode ? `<p style="font-size:12px;color:#A3A8B3">Pix copia e cola:</p><p style="font-family:monospace;font-size:12px;word-break:break-all;background:#101118;border:1px solid #23252E;padding:12px">${pix.qrCode}</p>` : ""}
+       <p><a style="display:inline-block;background:#0542F4;color:#fff;padding:14px 22px;text-decoration:none;font-weight:bold;letter-spacing:.1em" href="${link(p)}">PAGAR COM PIX</a></p>`
+    )
   );
 }

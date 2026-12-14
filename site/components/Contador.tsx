@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Decodifica } from "./Decodifica";
 
 const dois = (n: number) => String(n).padStart(2, "0");
 
@@ -23,7 +24,7 @@ export function Contador({ alvo }: { alvo: string }) {
       {blocos.map(([v, r], i) => (
         <span key={r} style={{ display: "flex", alignItems: "baseline", gap: 6 }}>
           <span>
-            {agora === null ? "--" : v}
+            {agora === null ? "--" : <Decodifica texto={v} duracao={500 + i * 180} />}
             <small>{r}</small>
           </span>
           {i < 3 && <i>:</i>}

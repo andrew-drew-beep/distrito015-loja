@@ -18,13 +18,15 @@ No **modo demo** (padrão) o site funciona de ponta a ponta sem nenhuma conta: f
 
 | Rota | O quê |
 |---|---|
-| `/` | Hero, benefícios, grade, banner ULTRA, manifesto (Brutto), lista de espera |
-| `/loja` | Grade com filtro Distrito015 / Originais |
-| `/produto/[slug]` | Galeria + vídeo, cor, tamanho em botões, tabela de medidas (voltar fecha), frete por CEP, bloco "original sob encomenda" |
-| `/checkout` | Sem cadastro: dados → CEP (ViaCEP preenche) → frete → aceite → Payment Brick |
-| `/pedido/[id]?t=` | QR do Pix + copia-e-cola, atualiza sozinho a cada 5 s, linha do tempo do pedido |
-| `/drop` | ULTRA — Piloto: contagem (`NEXT_PUBLIC_DROP_DATA`) + lista de espera |
-| `/admin` | Pedidos por status; no pedido: nº da compra na loja oficial, rastreio (obrigatório p/ "postado"), nota interna |
+| `/` | Duas portas do mesmo peso (ULTRA × Originais), benefícios, grade, manifesto (Brutto), lista de espera. Com drop no ar, vira a grade com a peça do drop em destaque (prévia no demo: `/?previa=drop`) |
+| `/loja` | Grade com filtro ULTRA / Originais e botão de tamanho da grade (2 ou 4 por linha; 1 ou 2 no celular), lembrado no navegador |
+| `/produto/[slug]` | Galeria por cor (trocar a cor troca as fotos), lupa no hover e tela cheia (toque/clique; voltar fecha), vídeo, preço no Pix, tamanho esgotado com "avise-me", tabela de medidas com dica do Brutto, frete por CEP, bloco "A estampa" (linha ULTRA) |
+| `/checkout` | Sem cadastro: dados → CEP → frete (grátis acima do mínimo) → aceite → escolhe Pix ou cartão → Payment Brick só com o método escolhido |
+| `/pedido/[id]?t=` | QR do Pix + copia-e-cola, tempo restante com barra, aviso do Brutto perto de vencer, "gerar novo Pix" quando vence, linha do tempo |
+| `/drop` | ULTRA — Piloto: título e contagem que se decodificam + lista de espera |
+| `/arquivo` | Drops encerrados com carimbo ESGOTADO (`DROP_FIM` / `DROP_ESGOTADO`) |
+| `/admin` | Pedidos por status; demanda do avise-me por peça/cor/tamanho; no pedido: lembrete de Pix no WhatsApp, nº da compra na loja oficial, rastreio, nota interna |
+| `/api/cron/lembrete-pix` | E-mail "seu Pix vence em X min" (uma vez por pedido). Protegida por `CRON_SECRET` |
 | `/api/webhooks/mercadopago` | Valida `x-signature`, consulta o pagamento na API e atualiza o pedido |
 
 Regras de segurança já no código:
@@ -57,11 +59,23 @@ Imagens em `public/produtos/<slug>/` (frente/costas com borda transparente para 
 2. **Mercado Pago** (conta no CPF/CNPJ da Distrito015): Suas integrações → criar aplicação "Checkout Bricks" → credenciais de **teste** primeiro. Webhooks → URL `https://SEU-DOMINIO/api/webhooks/mercadopago`, evento *Pagamentos* → copiar a assinatura secreta.
 3. **Melhor Envio**: Área Dev → token (sandbox primeiro, `MELHOR_ENVIO_SANDBOX=1`) + `CEP_ORIGEM`.
 4. **Resend**: domínio verificado → `RESEND_API_KEY`, `EMAIL_REMETENTE`, `EMAIL_LOJISTA`.
-5. **Vercel**: importar o repositório, cadastrar todas as variáveis do `.env.example`, deploy.
+5. **Vercel**: importar o repositório, cadastrar todas as variáveis do `.env.example`, deploy. Mudou variável? Faça novo deploy (as páginas de produto são geradas no build).
+5b. **Lembrete de Pix**: gerar um `CRON_SECRET`, ligar pg_cron e pg_net no Supabase e rodar o bloco comentado no fim de `supabase/schema.sql` com a URL do site.
 6. Teste em sandbox: compra com Pix e com cartão de teste; conferir que o webhook muda o status para "Pagamento aprovado" e o e-mail chega.
 7. Trocar para credenciais de produção, `MELHOR_ENVIO_SANDBOX=` vazio, `LOJA_MODO=producao`, novo deploy. Fazer 1 compra real de valor baixo e estornar.
 
+## Motion
+
+Tudo respeita `prefers-reduced-motion` (nada anima, o conteúdo aparece pronto).
+
+- **Revelar na rolagem**: títulos sobem linha a linha, cards e fotos entram com leve zoom. Só CSS (`animation-timeline: view()`); navegador sem suporte mostra tudo direto. Contêiner de imagem animada usa `overflow: clip` (com `hidden` o `view()` trava).
+- **Texto que se decodifica**: `components/Decodifica.tsx`. Portas da home (ao entrar na tela e no hover), título e contador do drop, carimbo ESGOTADO, faixa "no ar".
+- **Peça voa para a sacola**: a foto voa até o ícone, o número pula e aparece um aviso curto com "Ver sacola / Finalizar". A sacola não abre por cima da página.
+- **Densidade da grade**: troca com View Transitions quando o navegador tem.
+
 ## Verificado neste build (modo demo)
+
+- Personalização v2: 69 checagens automáticas (Playwright) cobrindo os 15 itens escolhidos no painel, fluxo Pix com desconto, cartão com valor cheio, Pix de 1 min vencendo → lembrete pelo cron (uma vez só) → "gerar novo Pix", movimento reduzido e celular sem rolagem lateral.
 
 - `next build` sem erros de tipo.
 - Fluxo completo automatizado (Playwright): sem tamanho → aviso; tabela de medidas abre e o "voltar" fecha sem sair do produto; sacola → checkout → aceite obrigatório → pedido → Pix simulado → aprovado → painel → "postado" exige rastreio → cliente vê o rastreio → sacola limpa.
@@ -70,6 +84,17 @@ Imagens em `public/produtos/<slug>/` (frente/costas com borda transparente para 
 
 Não testado aqui (precisa das contas do cliente): Payment Brick real, consulta à API do Mercado Pago, Melhor Envio, ViaCEP, Supabase, Resend.
 
-## Fora do MVP (v2)
+## Pendências de conteúdo da personalização v2
 
-Desconto no Pix (exige escolher o método antes do Brick), cupom, "avise-me" por tamanho esgotado, recuperação de Pix expirado/carrinho abandonado, catálogo no Supabase com edição pelo painel, etiqueta automática no Melhor Envio, avaliações.
+| Dado | Onde entra | Enquanto não vem |
+|---|---|---|
+| % de desconto no Pix | `DESCONTO_PIX_PCT` | demo usa 5% marcado "DESCONTO DE TESTE"; produção sem desconto |
+| Valor mínimo do frete grátis | `FRETE_GRATIS_MIN` | demo usa R$ 3,00 marcado "VALOR DE TESTE"; produção sem barra |
+| Quem desenhou a Gangster e o que a arte significa | `historia.autor` / `historia.significado` em `lib/catalogo.ts` | demo mostra "dado ainda não disponível"; produção esconde as linhas |
+| Foto em alta de cada cor | `public/produtos/<slug>/cor-<cor>.webp` | recorte do catálogo (baixa), com aviso no demo |
+| Data de fim do drop | `DROP_FIM` | arquivo vazio, com prévia no demo |
+| Tamanhos esgotados reais | `tamanhosEsgotados` | GG da Gangster esgotado só no demo, para testar o avise-me |
+
+## Fora desta versão
+
+Cupom, carrinho abandonado, aviso automático no WhatsApp (precisa da API oficial do WhatsApp; hoje o painel abre a mensagem pronta), disparo do "avise-me" quando o tamanho volta, catálogo no Supabase com edição pelo painel, etiqueta automática no Melhor Envio, avaliações.

@@ -4,6 +4,8 @@ import { ListaEspera } from "@/components/ListaEspera";
 import { CardProduto } from "@/components/CardProduto";
 import { loja } from "@/lib/config";
 import { produtosVisiveis } from "@/lib/catalogo";
+import { Decodifica } from "@/components/Decodifica";
+import { TituloSecao } from "@/components/TituloSecao";
 
 export const metadata: Metadata = { title: "Drop ULTRA — Piloto", description: "O primeiro drop da Distrito015. Entre na lista." };
 export const dynamic = "force-dynamic";
@@ -21,9 +23,11 @@ export default function Drop() {
           <div className="hero__texto" style={{ display: "grid", gap: 20 }}>
             <p className="rotulo hero__sobre" style={{ margin: 0 }}>Distrito015 apresenta</p>
             <h1 className="display" style={{ fontSize: "var(--fs-hero)" }}>
-              ULTRA
+              <Decodifica texto="ULTRA" />
               <br />
-              <em>Piloto</em>
+              <em>
+                <Decodifica texto="Piloto" duracao={900} />
+              </em>
             </h1>
             {aoVivo ? (
               <p className="hero__sub" style={{ margin: 0 }}>O drop tá no ar. Enquanto durar.</p>
@@ -49,7 +53,7 @@ export default function Drop() {
         <section className="secao">
           <div className="container">
             <div className="secao__topo">
-              <h2 className="secao__titulo display">{aoVivo ? "No ar" : "Peças da linha"}</h2>
+              <TituloSecao>{aoVivo ? "No ar" : "Peças da linha"}</TituloSecao>
             </div>
             <div className="grade">
               {pecas.map((p) => (

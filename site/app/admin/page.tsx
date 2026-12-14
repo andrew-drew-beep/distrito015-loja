@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { adminLiberado } from "@/lib/admin";
-import { listarPedidos, persistenciaReal } from "@/lib/store";
+import { demandaAviseMe, listarPedidos, persistenciaReal } from "@/lib/store";
+import { catalogo } from "@/lib/catalogo";
 import { integracoes, loja } from "@/lib/config";
 import { brl } from "@/lib/formato";
 import { ROTULO_STATUS, type StatusPedido } from "@/lib/tipos";
@@ -18,6 +19,9 @@ export default async function Admin(props: { searchParams: Promise<{ status?: st
   const filtro = FILTROS.includes(status as StatusPedido) && status !== "todos" ? (status as StatusPedido) : undefined;
   const pedidos = await listarPedidos(filtro);
   const fila = pedidos.filter((p) => p.status === "pago" || p.status === "encomendado").length;
+  const demanda = await demandaAviseMe().catch(() => []);
+  const nomeDe = (slug: string) => catalogo.find((c) => c.slug === slug)?.nome ?? slug;
+  const corDe = (slug: string, cor: string) => catalogo.find((c) => c.slug === slug)?.cores.find((x) => x.id === cor)?.nome ?? cor;
 
   return (
     <div className="container admin">
@@ -63,6 +67,32 @@ export default async function Admin(props: { searchParams: Promise<{ status?: st
           </tbody>
         </table>
       </div>
+
+      <section style={{ display: "grid", gap: 12 }}>
+        <h2 className="rotulo">Avise-me · demanda por tamanho esgotado</h2>
+        <p className="fraco" style={{ fontSize: 13 }}>Pessoas esperando cada tamanho voltar. Use para decidir o que repor primeiro.</p>
+        <div style={{ overflowX: "auto" }}>
+          <table>
+            <thead>
+              <tr><th>Peça</th><th>Cor</th><th>Tamanho</th><th>Pessoas</th><th>Último pedido</th></tr>
+            </thead>
+            <tbody>
+              {demanda.length === 0 && (
+                <tr><td colSpan={5} className="muted">Ninguém na lista ainda.</td></tr>
+              )}
+              {demanda.map((d) => (
+                <tr key={`${d.slug}-${d.cor}-${d.tamanho}`}>
+                  <td>{nomeDe(d.slug)}</td>
+                  <td>{corDe(d.slug, d.cor)}</td>
+                  <td><strong>{d.tamanho}</strong></td>
+                  <td className="mono">{d.total}</td>
+                  <td className="mono">{d.ultimo ? new Date(d.ultimo).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", dateStyle: "short", timeStyle: "short" }) : "—"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
     </div>
   );
 }

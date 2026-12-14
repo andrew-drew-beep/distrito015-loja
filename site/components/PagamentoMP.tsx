@@ -10,11 +10,13 @@ type Props = {
   totalCentavos: number;
   email: string;
   maxParcelas: number;
+  /** O método é escolhido antes: o Brick abre só com ele e com o valor certo (Pix tem desconto). */
+  metodo: "pix" | "cartao";
   enviar: (formData: Record<string, unknown>) => Promise<void>;
 };
 
-/** Payment Brick do Mercado Pago: Pix (QR no site) e cartão com parcelamento, sem sair da loja. */
-export default function PagamentoMP({ publicKey, totalCentavos, email, maxParcelas, enviar }: Props) {
+/** Payment Brick do Mercado Pago: Pix (QR no site) ou cartão com parcelamento, sem sair da loja. */
+export default function PagamentoMP({ publicKey, totalCentavos, email, maxParcelas, metodo, enviar }: Props) {
   if (!iniciado) {
     initMercadoPago(publicKey, { locale: "pt-BR" });
     iniciado = true;
@@ -29,7 +31,8 @@ export default function PagamentoMP({ publicKey, totalCentavos, email, maxParcel
       <Payment
         initialization={{ amount: totalCentavos / 100, payer: { email } }}
         customization={{
-          paymentMethods: { bankTransfer: ["pix"], creditCard: "all", maxInstallments: maxParcelas },
+          paymentMethods:
+            metodo === "pix" ? { bankTransfer: ["pix"] } : { creditCard: "all", maxInstallments: maxParcelas },
           visual: {
             style: {
               theme: "dark",
