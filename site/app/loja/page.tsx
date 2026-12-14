@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Loja" };
 const FILTROS = [
   { id: "todas", rotulo: "Todas" },
   { id: "distrito015", rotulo: "ULTRA · Distrito015" },
-  { id: "originais", rotulo: "Revenda" },
+  { id: "originais", rotulo: "Originais" },
 ];
 
 export default async function Loja(props: { searchParams: Promise<{ linha?: string }> }) {
@@ -18,7 +18,7 @@ export default async function Loja(props: { searchParams: Promise<{ linha?: stri
   const lista = todos.filter((p) =>
     linha === "distrito015" ? p.tipo === "propria" : linha === "originais" ? p.tipo === "revenda" : true
   );
-  const titulo = linha === "distrito015" ? "ULTRA" : linha === "originais" ? "Revenda" : "Loja";
+  const titulo = linha === "distrito015" ? "ULTRA" : linha === "originais" ? "Originais" : "Loja";
   return (
     <section className="secao" style={{ paddingTop: 40 }}>
       <div className="container">

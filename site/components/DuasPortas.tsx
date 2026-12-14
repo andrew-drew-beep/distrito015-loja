@@ -60,11 +60,11 @@ export function DuasPortas({ produtos }: { produtos: Produto[] }) {
         <div className="porta__texto">
           <span className="rotulo porta__sobre">{emValidacao ? "Catálogo em validação" : "Sob encomenda · loja oficial"}</span>
           <h2 className="display porta__titulo">
-            <Decodifica texto={emValidacao ? "REVENDA" : "ORIGINAIS"} gatilho="ambos" />
+            <Decodifica texto="ORIGINAIS" gatilho="ambos" />
           </h2>
           <p>{emValidacao ? `Prévias de ${marcas(originais)} para a seleção de revenda.` : "Compramos na loja oficial depois do seu pedido."}</p>
           <span className="porta__cta rotulo">
-            {originais.length ? "Ver peças" : "Em breve"} <IconeSeta size={16} />
+            {originais.length ? "Ver originais" : "Em breve"} <IconeSeta size={16} />
           </span>
         </div>
         <span className="porta__conta rotulo">{conta(originais.length)}</span>
