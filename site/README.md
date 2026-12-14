@@ -42,7 +42,7 @@ Fica em `lib/catalogo.ts` (MVP; mover para o Supabase é v2). Por produto, preen
 
 | Campo | Hoje | Trocar por |
 |---|---|---|
-| `precoCentavos` / `precoTeste` | 100 / `true` | preço real / `false` |
+| `precoCentavos` / `precoTeste` | valores do catálogo / `false` | atualizar quando a marca mudar um preço |
 | `tamanhos`, `gradeProvisoria` | P M G GG / `true` | grade confirmada / `false` |
 | `medidas` | `null` | `{ P: { largura, comprimento, manga }, ... }` em cm |
 | `composicao` | `null` | ex.: "100% algodão, 240 g/m²" |

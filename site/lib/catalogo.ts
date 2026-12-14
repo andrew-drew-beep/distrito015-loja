@@ -126,8 +126,7 @@ const base = {
   gradeProvisoria: true,
   medidas: null,
   composicao: null,
-  precoCentavos: 100,
-  precoTeste: true,
+  precoTeste: false,
   refOficial: null,
   prazoDiasUteis: null,
   embalagem: null,
@@ -142,7 +141,7 @@ const pendenciasRevenda = [
 ];
 
 function revenda(
-  dados: Pick<Produto, "slug" | "nome" | "marca" | "resumo" | "detalhes">,
+  dados: Pick<Produto, "slug" | "nome" | "marca" | "resumo" | "detalhes" | "precoCentavos">,
   acervo: Acervo,
   principal: Cor = CORES.preto,
   pendencia?: string,
@@ -164,6 +163,7 @@ export const catalogo: Produto[] = [
     ...base,
     slug: "gangster",
     nome: "Camiseta Gangster",
+    precoCentavos: 10999,
     tipo: "propria",
     marca: "Distrito015",
     linha: "ULTRA",
@@ -204,13 +204,14 @@ export const catalogo: Produto[] = [
       "Confirmar aplicação do bordado na manga, etiqueta e patch na peça física",
       "Confirmar autoria e origem da arte com a marca",
       "Fotografar frente, costas e caimento da peça física em cada cor",
-      "Confirmar preço, prazo de postagem, peso e dimensões da embalagem",
+      "Confirmar prazo de postagem, peso e dimensões da embalagem",
       "GG esgotado apenas para testar o avise-me no MVP",
     ],
   },
   revenda({
     slug: "lakers-kobe",
     nome: "Camiseta Lakers Kobe 24",
+    precoCentavos: 9999,
     marca: "NBA · Los Angeles Lakers",
     resumo: "Lakers no peito e ilustração do Kobe com o número 24 nas costas, em roxo e dourado.",
     detalhes: ["Assinatura Lakers pequena na frente", "Arte de costas com Kobe e o número 24", "O mockup off-white é a vista principal"],
@@ -220,6 +221,7 @@ export const catalogo: Produto[] = [
   revenda({
     slug: "chicago",
     nome: "Camiseta Chicago Bulls",
+    precoCentavos: 8999,
     marca: "NBA · Chicago Bulls",
     resumo: "Emblema Bulls no peito. Nas costas, CHICAGO em arco, touro vermelho e marca da NBA.",
     detalhes: ["Emblema pequeno do Chicago Bulls na frente", "Lettering CHICAGO em arco acima do touro nas costas", "As fichas off-white e bege mostram apenas as costas"],
@@ -234,6 +236,7 @@ export const catalogo: Produto[] = [
   revenda({
     slug: "nike",
     nome: "Camiseta Nike Swoosh",
+    precoCentavos: 9999,
     marca: "Nike",
     resumo: "Swoosh pequeno no peito. Nas costas, o lettering NIKE é atravessado pelo Swoosh.",
     detalhes: ["Swoosh branco pequeno na frente do mockup preto", "Marca NIKE grande nas costas", "O vídeo recebido mostra a versão preta"],
@@ -244,6 +247,7 @@ export const catalogo: Produto[] = [
   revenda({
     slug: "lakers",
     nome: "Camiseta Los Angeles Lakers",
+    precoCentavos: 8999,
     marca: "NBA · Los Angeles Lakers",
     resumo: "Emblema Lakers no peito e lettering roxo com contorno dourado nas costas.",
     detalhes: ["Emblema do time pequeno na frente", "LAKERS em destaque nas costas", "Arte tipográfica em roxo e dourado"],
@@ -254,6 +258,7 @@ export const catalogo: Produto[] = [
   revenda({
     slug: "adidas",
     nome: "Camiseta adidas Trefoil",
+    precoCentavos: 8999,
     marca: "adidas",
     resumo: "Trefoil pequeno no peito e lettering adidas amplo, em arco, nas costas.",
     detalhes: ["Trefoil pequeno na frente", "Lettering adidas em arco próximo aos ombros", "Arte branca no mockup preto"],
@@ -264,6 +269,7 @@ export const catalogo: Produto[] = [
   revenda({
     slug: "nike-supreme",
     nome: "Camiseta Nike × Supreme",
+    precoCentavos: 8999,
     marca: "Nike × Supreme",
     resumo: "Swoosh pequeno no peito e a palavra Supreme em vermelho nas costas.",
     detalhes: ["Swoosh branco na frente do mockup preto", "Lettering Supreme vermelho nas costas", "Vista lateral da versão preta disponível na galeria"],
