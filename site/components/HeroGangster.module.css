@@ -31,7 +31,7 @@
   object-position: right 12%;
 }
 
-/* ---------- Abertura em vídeo (primeira visita, uma vez) ----------
+/* ---------- Abertura em vídeo (a cada carregamento da página) ----------
    O <html> recebe "hero-video" antes de a foto ser desenhada (script no próprio hero).
    Enquanto o vídeo roda, a foto fica escondida embaixo; o 1º quadro aparece na hora como fundo do vídeo.
    "hero-video-texto": último segundo, o texto entra. "hero-video-fim": o vídeo some sobre a foto idêntica. */

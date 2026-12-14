@@ -2,15 +2,15 @@ import Link from "next/link";
 import { IconeSeta } from "@/components/Icones";
 import styles from "./HeroGangster.module.css";
 
-/* Abertura em vídeo: só na primeira visita, uma vez.
+/* Abertura em vídeo: toca a cada carregamento da página (F5 incluído).
+   Navegar dentro do site e voltar para a home não repete (o script só roda no carregamento).
    O vídeo termina exatamente na foto do hero; ao acabar, some e a foto fica no lugar.
    As duas partes rodam direto no HTML (antes do React), para não piscar a foto antes do vídeo.
 
    A) Antes da foto ser desenhada: decide se toca e marca <html class="hero-video">.
-      Não toca se: já viu, pediu menos movimento, modo economia de dados / 2G, ou aba em segundo plano. */
+      Não toca se: pediu menos movimento, modo economia de dados / 2G, ou aba em segundo plano. */
 const DECIDE = `(function(){try{
 var d=document.documentElement;
-if(localStorage.getItem("d015-hero-abertura"))return;
 if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
 var c=navigator.connection;if(c&&(c.saveData||/2g$/.test(c.effectiveType||"")))return;
 if(document.visibilityState==="hidden")return;
@@ -19,7 +19,6 @@ d.classList.add("hero-video");
 
 /* B) Logo depois do <video>: dá o play.
    - Se não começar em 2,5 s (rede lenta, autoplay bloqueado), desiste e mostra o hero normal.
-   - Marca como visto quando começa a tocar (recarregar não repete).
    - O texto entra no último segundo; no fim o vídeo some sobre a foto idêntica. */
 const TOCA = `(function(){
 var d=document.documentElement;if(!d.classList.contains("hero-video"))return;
@@ -30,7 +29,6 @@ function texto(){d.classList.add("hero-video-texto")}
 function fim(){if(acabou)return;acabou=true;clearTimeout(t2);texto();d.classList.add("hero-video-fim")}
 var t1=setTimeout(desiste,2500),t2;
 v.addEventListener("playing",function(){if(comecou)return;comecou=true;clearTimeout(t1);
-  try{localStorage.setItem("d015-hero-abertura",String(Date.now()))}catch(e){}
   t2=setTimeout(fim,9000)});
 v.addEventListener("timeupdate",function(){if(v.duration&&v.currentTime>=v.duration-1.05)texto()});
 v.addEventListener("ended",fim);
