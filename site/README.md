@@ -12,7 +12,7 @@ cp .env.example .env.local      # tudo vazio = modo demo
 npm run dev                     # http://localhost:3000
 ```
 
-No **modo demo** (padrão) o site funciona de ponta a ponta sem nenhuma conta: frete de teste (R$ 0), pagamento simulado (Pix com botão "Simular Pix recebido", cartão aprovado na hora), pedidos guardados em memória e painel `/admin` aberto. Uma faixa dourada no topo avisa que nada é cobrado.
+No **modo demo** local sem integrações, o site oferece frete e pagamento simulados, salva pedidos em memória e abre o painel `/admin`. Na Vercel ou com o Supabase conectado, o painel exige `ADMIN_SENHA` e a rotina de lembrete de Pix exige `CRON_SECRET`.
 
 ## O que tem
 
@@ -55,7 +55,7 @@ Imagens em `public/produtos/<slug>/` (frente/costas com borda transparente para 
 
 ## Colocar no ar
 
-1. **Supabase**: criar projeto → SQL Editor → rodar `supabase/schema.sql` → copiar URL e service role key.
+1. **Supabase**: no projeto de homologação, rode `supabase/schema.sql` no SQL Editor. Cadastre `SUPABASE_URL` e `SUPABASE_SECRET_KEY` (chave secreta `sb_secret_…`) nas variáveis de servidor do Preview da Vercel. Instalações existentes podem usar `SUPABASE_SERVICE_ROLE_KEY`. Cadastre também `ADMIN_SENHA` e `ADMIN_SEGREDO` antes de testar o painel. Para a operação, aplique o mesmo schema em um banco separado.
 2. **Mercado Pago** (conta no CPF/CNPJ da Distrito015): Suas integrações → criar aplicação "Checkout Bricks" → credenciais de **teste** primeiro. Webhooks → URL `https://SEU-DOMINIO/api/webhooks/mercadopago`, evento *Pagamentos* → copiar a assinatura secreta.
 3. **Melhor Envio**: Área Dev → token (sandbox primeiro, `MELHOR_ENVIO_SANDBOX=1`) + `CEP_ORIGEM`.
 4. **Resend**: domínio verificado → `RESEND_API_KEY`, `EMAIL_REMETENTE`, `EMAIL_LOJISTA`.

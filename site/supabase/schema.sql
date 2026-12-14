@@ -1,6 +1,8 @@
 -- Distrito015 — schema mínimo (rodar no SQL Editor do Supabase)
 -- Acesso só pelo servidor (service role). RLS ligado e sem políticas públicas.
 
+begin;
+
 create table if not exists public.pedidos (
   id             text primary key,
   status         text not null,
@@ -42,6 +44,13 @@ create index if not exists avise_me_peca_idx on public.avise_me (slug, cor, tama
 alter table public.pedidos enable row level security;
 alter table public.lista_espera enable row level security;
 alter table public.avise_me enable row level security;
+
+revoke all on table public.pedidos, public.lista_espera, public.avise_me from public, anon, authenticated;
+grant select, insert, update on table public.pedidos, public.lista_espera, public.avise_me to service_role;
+revoke all on sequence public.lista_espera_id_seq, public.avise_me_id_seq from public, anon, authenticated;
+grant usage, select on sequence public.lista_espera_id_seq, public.avise_me_id_seq to service_role;
+
+commit;
 
 -- Lembrete de Pix vencendo: chama a rota da loja a cada minuto (pg_cron + pg_net, disponíveis no Supabase).
 -- 1) Database → Extensions: ligue pg_cron e pg_net.

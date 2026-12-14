@@ -11,8 +11,10 @@ import type { Pedido, StatusPedido } from "./tipos";
 
 let sb: SupabaseClient | null = null;
 function supabase() {
-  if (!integracoes.supabaseUrl || !integracoes.supabaseServiceKey) return null;
-  sb ??= createClient(integracoes.supabaseUrl, integracoes.supabaseServiceKey, {
+  const { supabaseUrl, supabaseSecretKey } = integracoes;
+  if (!supabaseUrl && !supabaseSecretKey) return null;
+  if (!supabaseUrl || !supabaseSecretKey) throw new Error("Informe a URL e a chave de servidor do Supabase.");
+  sb ??= createClient(supabaseUrl, supabaseSecretKey, {
     auth: { persistSession: false },
   });
   return sb;
@@ -82,7 +84,7 @@ async function lerCookies(): Promise<Pedido[]> {
 export async function salvarPedido(p: Pedido): Promise<void> {
   const db = supabase();
   if (!db) {
-    if (loja.modo === "producao") throw new Error("Banco não configurado (SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY).");
+    if (loja.modo === "producao") throw new Error("Banco não configurado (SUPABASE_URL / SUPABASE_SECRET_KEY).");
     mem.pedidos.set(p.id, structuredClone(p));
     await gravarCookie(p);
     return;

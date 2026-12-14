@@ -35,7 +35,7 @@ export default async function Admin(props: { searchParams: Promise<{ status?: st
         )}
       </div>
       {!persistenciaReal() && (
-        <p className="aviso aviso--ouro">Banco não configurado: pedidos ficam na memória e somem ao reiniciar. Configure SUPABASE_URL e SUPABASE_SERVICE_ROLE_KEY.</p>
+        <p className="aviso aviso--ouro">Banco não configurado: pedidos ficam na memória e somem ao reiniciar. Configure SUPABASE_URL e SUPABASE_SECRET_KEY.</p>
       )}
       {!integracoes.adminSenha && loja.modo === "demo" && <p className="aviso aviso--ouro">Painel aberto porque ADMIN_SENHA está vazio (só no modo demo).</p>}
       <nav className="filtros">

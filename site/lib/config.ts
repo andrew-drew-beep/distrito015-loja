@@ -59,7 +59,7 @@ export const integracoes = {
   mpAccessToken: env("MP_ACCESS_TOKEN"),
   mpWebhookSecret: env("MP_WEBHOOK_SECRET"),
   supabaseUrl: env("SUPABASE_URL"),
-  supabaseServiceKey: env("SUPABASE_SERVICE_ROLE_KEY"),
+  supabaseSecretKey: env("SUPABASE_SECRET_KEY") ?? env("SUPABASE_SERVICE_ROLE_KEY"),
   melhorEnvioToken: env("MELHOR_ENVIO_TOKEN"),
   melhorEnvioSandbox: env("MELHOR_ENVIO_SANDBOX") === "1",
   cepOrigem: env("CEP_ORIGEM"),
@@ -74,6 +74,8 @@ export const integracoes = {
 
 export const pagamentoReal = () => Boolean(integracoes.mpAccessToken && integracoes.mpPublicKey);
 export const freteReal = () => Boolean(integracoes.melhorEnvioToken && integracoes.cepOrigem);
+export const demoLocalSemBanco = () =>
+  loja.modo === "demo" && process.env.VERCEL !== "1" && !integracoes.supabaseUrl && !integracoes.supabaseSecretKey;
 
 export const waLink = (texto: string) =>
   loja.whatsapp ? `https://wa.me/${loja.whatsapp}?text=${encodeURIComponent(texto)}` : null;

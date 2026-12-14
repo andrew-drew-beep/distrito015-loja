@@ -1,16 +1,16 @@
 import "server-only";
 import crypto from "node:crypto";
 import { cookies } from "next/headers";
-import { integracoes, loja } from "./config";
+import { demoLocalSemBanco, integracoes } from "./config";
 
 export const COOKIE_ADMIN = "d015_admin";
 
 export const tokenAdmin = () =>
   crypto.createHmac("sha256", integracoes.adminSegredo ?? "sem-segredo").update("admin-v1").digest("hex");
 
-/** Sem ADMIN_SENHA o painel só abre no modo demo. */
+/** Sem ADMIN_SENHA, o painel só abre para a demonstração local sem banco. */
 export async function adminLiberado(): Promise<boolean> {
-  if (!integracoes.adminSenha) return loja.modo === "demo";
+  if (!integracoes.adminSenha) return demoLocalSemBanco();
   const c = (await cookies()).get(COOKIE_ADMIN)?.value;
   if (!c) return false;
   const esperado = tokenAdmin();

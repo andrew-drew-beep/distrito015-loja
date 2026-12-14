@@ -1,4 +1,4 @@
-import { integracoes, loja } from "@/lib/config";
+import { demoLocalSemBanco, integracoes, loja } from "@/lib/config";
 import { atualizarPedido, listarPedidos } from "@/lib/store";
 import { emailLembretePix } from "@/lib/email";
 import { erro, ok } from "@/lib/resposta";
@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 async function rodar(req: Request) {
   const segredo = integracoes.cronSegredo;
   if (!segredo) {
-    if (loja.modo === "producao") return erro("CRON_SECRET não configurado.", 503);
+    if (!demoLocalSemBanco()) return erro("CRON_SECRET não configurado.", 503);
   } else if (req.headers.get("authorization") !== `Bearer ${segredo}`) {
     return erro("Não autorizado.", 401);
   }
