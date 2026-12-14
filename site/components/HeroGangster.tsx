@@ -19,7 +19,12 @@ export function HeroGangster({ href }: { href: string }) {
       <div className={`container ${styles.conteudo}`}>
         <p className="rotulo">Linha ULTRA</p>
         <h1 id="hero-gangster-titulo" className={`display ${styles.titulo}`}>
-          Da rua,<br />pra rua.
+          <span className={styles.linha}>
+            <span>Da rua,</span>
+          </span>
+          <span className={styles.linha}>
+            <span>pra rua.</span>
+          </span>
         </h1>
         <Link href={href} className="btn btn--primario">
           Ver a Gangster <IconeSeta size={16} />

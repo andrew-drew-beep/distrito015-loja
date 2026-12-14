@@ -49,6 +49,48 @@
 
 .conteudo a { margin-top: 6px; }
 
+/* Cada linha do título sobe de dentro da própria máscara. */
+.linha {
+  display: block;
+  overflow: clip;
+  padding-block: 0.04em 0.12em;
+  margin-block: -0.04em -0.12em;
+}
+.linha > span { display: block; }
+
+/* ---------- Entrada (só uma vez, ao abrir a página) ----------
+   Foto: acende e assenta com um zoom leve. Texto: rótulo, linha 1, linha 2 e botão sobem em sequência.
+   Só transform e opacity (sem repintar). A foto nunca começa invisível, para não atrasar o carregamento. */
+@media (prefers-reduced-motion: no-preference) {
+  /* O zoom fica dentro da área da foto (no celular ela não invade o título). */
+  .imagem { overflow: clip; }
+  .imagem img {
+    transform-origin: 68% 38%;
+    animation: fotoAssenta 1800ms var(--ease) both;
+  }
+  .conteudo > p {
+    animation: sobe 700ms var(--ease) 120ms both;
+  }
+  .linha > span {
+    animation: linhaSobe 900ms var(--ease) both;
+  }
+  .linha:nth-child(1) > span { animation-delay: 220ms; }
+  .linha:nth-child(2) > span { animation-delay: 340ms; }
+  .conteudo > a {
+    animation: sobe 700ms var(--ease) 620ms both;
+  }
+}
+
+@keyframes fotoAssenta {
+  from { opacity: 0.3; transform: scale(1.07); }
+}
+@keyframes linhaSobe {
+  from { transform: translateY(105%); }
+}
+@keyframes sobe {
+  from { opacity: 0; transform: translateY(14px); }
+}
+
 @media (max-width: 760px) {
   .hero { min-height: auto; }
 
