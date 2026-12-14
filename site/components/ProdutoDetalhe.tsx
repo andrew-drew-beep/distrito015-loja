@@ -9,7 +9,6 @@ import { precoPix } from "@/lib/precos";
 import { waLinkPublico } from "@/lib/publico";
 import { useSacola } from "./Sacola";
 import { Galeria, type Midia } from "./Galeria";
-import { Brutto } from "./Brutto";
 import { IconeFechar, IconeRegua, IconeWhats } from "./Icones";
 
 type Props = {
@@ -305,7 +304,7 @@ function GuiaMedidas({ p, wa, fechar }: { p: Produto; wa: string | null; fechar:
           <p><strong>Largura:</strong> de axila a axila, na frente da peça.</p>
           <p><strong>Comprimento:</strong> do ponto mais alto do ombro, junto à gola, até a barra.</p>
           <p><strong>Manga:</strong> da costura do ombro até a barra da manga.</p>
-          <Brutto fala="Pega uma camiseta sua que veste bem, mede igual e compara com a tabela." tamanho={56} />
+          <p className="aviso">Para comparar o caimento, meça uma camiseta sua que vista bem.</p>
           {wa && (
             <a className="link" href={wa} target="_blank" rel="noopener">
               Ainda em dúvida? Fala com a gente no WhatsApp

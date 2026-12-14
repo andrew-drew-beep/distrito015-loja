@@ -44,8 +44,7 @@ export default function Drop() {
             )}
           </div>
           <div className="hero__img">
-            <img src="/cenas/ultra-piloto.webp" alt="Teaser ULTRA Piloto com o Brutto" style={{ objectPosition: "50% 45%" }} />
-            <span className="marker hero__marker">Prepara o esquema.</span>
+            <img src="/produtos/gangster/costas.webp" alt="Camiseta Gangster preta, vista de costas" />
           </div>
         </div>
       </section>

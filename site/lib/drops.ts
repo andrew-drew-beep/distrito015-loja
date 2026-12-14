@@ -21,7 +21,7 @@ export const drops: Drop[] = [
     fim: process.env.DROP_FIM?.trim() || null,
     esgotado: process.env.DROP_ESGOTADO === "1",
     pecas: ["gangster"],
-    imagem: "/cenas/ultra-piloto.webp",
+    imagem: "/produtos/gangster/costas.webp",
   },
 ];
 
