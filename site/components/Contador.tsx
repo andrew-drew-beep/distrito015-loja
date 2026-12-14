@@ -1,34 +1,37 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Decodifica } from "./Decodifica";
+import { useRouter } from "next/navigation";
 
 const dois = (n: number) => String(n).padStart(2, "0");
 
-export function Contador({ alvo }: { alvo: string }) {
-  const fim = new Date(alvo).getTime();
-  const [agora, setAgora] = useState<number | null>(null);
+export function Contador({ alvo, referencia, aoTerminar }: { alvo: string; referencia: number; aoTerminar?: string }) {
+  const fim = Date.parse(alvo);
+  const router = useRouter();
+  const [relogio, setRelogio] = useState({ referencia, agora: referencia });
+  const agora = relogio.referencia === referencia ? relogio.agora : referencia;
   useEffect(() => {
-    setAgora(Date.now());
-    const t = setInterval(() => setAgora(Date.now()), 1000);
-    return () => clearInterval(t);
-  }, []);
-  const resta = Math.max(0, fim - (agora ?? fim));
-  const d = Math.floor(resta / 86_400_000);
-  const h = Math.floor((resta % 86_400_000) / 3_600_000);
-  const m = Math.floor((resta % 3_600_000) / 60_000);
-  const s = Math.floor((resta % 60_000) / 1000);
+    const inicio = performance.now();
+    const intervalo = window.setInterval(() => {
+      const instante = referencia + performance.now() - inicio;
+      setRelogio({ referencia, agora: instante });
+      if (instante < fim) return;
+      window.clearInterval(intervalo);
+      if (aoTerminar) router.replace(aoTerminar, { scroll: false });
+      else router.refresh();
+    }, 1000);
+    return () => window.clearInterval(intervalo);
+  }, [referencia, fim, aoTerminar, router]);
+  const resta = Math.max(0, Math.ceil((fim - agora) / 1000));
+  const d = Math.floor(resta / 86_400);
+  const h = Math.floor((resta % 86_400) / 3_600);
+  const m = Math.floor((resta % 3_600) / 60);
+  const s = resta % 60;
   const blocos: [string, string][] = [[dois(d), "dias"], [dois(h), "horas"], [dois(m), "min"], [dois(s), "seg"]];
   return (
-    <div className="contador" role="timer" aria-label={`Faltam ${d} dias, ${h} horas e ${m} minutos`}>
-      {blocos.map(([v, r], i) => (
-        <span key={r} style={{ display: "flex", alignItems: "baseline", gap: 6 }}>
-          <span>
-            {agora === null ? "--" : <Decodifica texto={v} duracao={500 + i * 180} />}
-            <small>{r}</small>
-          </span>
-          {i < 3 && <i>:</i>}
-        </span>
+    <div className="contador" role="timer" aria-label={`Faltam ${d} dias, ${h} horas, ${m} minutos e ${s} segundos`}>
+      {blocos.map(([v, r]) => (
+        <span key={r}>{v}<small>{r}</small></span>
       ))}
     </div>
   );

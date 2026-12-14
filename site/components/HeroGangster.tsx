@@ -1,8 +1,9 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { IconeSeta } from "@/components/Icones";
 import styles from "./HeroGangster.module.css";
 
-export function HeroGangster({ href }: { href: string }) {
+export function HeroGangster({ href, children }: { href: string; children?: ReactNode }) {
   return (
     <section className={styles.hero} aria-labelledby="hero-gangster-titulo">
       <picture className={styles.imagem}>
@@ -29,6 +30,7 @@ export function HeroGangster({ href }: { href: string }) {
         <Link href={href} className="btn btn--primario">
           Ver a Gangster <IconeSeta size={16} />
         </Link>
+        {children}
       </div>
     </section>
   );

@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Contador } from "@/components/Contador";
 import { ListaEspera } from "@/components/ListaEspera";
 import { CardProduto } from "@/components/CardProduto";
 import { loja } from "@/lib/config";
-import { dropUltraPiloto } from "@/lib/drops";
+import { dropUltraPiloto, estadoDrop } from "@/lib/drops";
+import { inicioPreviaDrop, modoPreviaDrop } from "@/lib/previa-drop";
 import { produtosVisiveis } from "@/lib/catalogo";
 import { Decodifica } from "@/components/Decodifica";
 import { TituloSecao } from "@/components/TituloSecao";
@@ -11,9 +13,13 @@ import { TituloSecao } from "@/components/TituloSecao";
 export const metadata: Metadata = { title: "Drop ULTRA — Piloto", description: "O primeiro drop da Distrito015. Entre na lista." };
 export const dynamic = "force-dynamic";
 
-export default function Drop() {
-  const data = loja.dropData ? new Date(loja.dropData) : null;
-  const aoVivo = data ? data.getTime() <= Date.now() : false;
+export default async function Drop({ searchParams }: { searchParams: Promise<{ previa?: string }> }) {
+  const previa = modoPreviaDrop((await searchParams).previa);
+  const agora = Date.now();
+  const estado = estadoDrop(dropUltraPiloto, agora);
+  const data = previa ? inicioPreviaDrop(previa, agora) : estado === "em-breve" ? dropUltraPiloto.inicio : null;
+  const aoVivo = previa ? previa === "drop" : estado === "no-ar";
+  const encerrado = !previa && estado === "encerrado";
   const pecas = produtosVisiveis().filter((p) => p.linha === "ULTRA");
 
   return (
@@ -30,15 +36,19 @@ export default function Drop() {
                 <Decodifica texto="Piloto" duracao={900} />
               </em>
             </h1>
-            {aoVivo ? (
+            {encerrado && (
+              <Link href="/arquivo" className="link">Drop encerrado · Ver no Arquivo</Link>
+            )}
+            {aoVivo && (
               <p className="hero__sub" style={{ margin: 0 }}>O drop tá no ar. Enquanto durar.</p>
-            ) : (
+            )}
+            {!aoVivo && !encerrado && (
               <>
-                <p className="hero__sub" style={{ margin: 0 }}>Nosso primeiro drop está chegando.</p>
-                {data ? <Contador alvo={data.toISOString()} /> : <p className="rotulo" style={{ color: "var(--ouro-coroa)" }}>Data a anunciar</p>}
+                <p className="hero__sub" style={{ margin: 0 }}>{previa ? "Prévia do lançamento" : "Nosso primeiro drop está chegando."}</p>
+                {data ? <Contador alvo={data} referencia={agora} aoTerminar={previa ? "/drop?previa=drop" : undefined} /> : <p className="rotulo" style={{ color: "var(--ouro-coroa)" }}>Data a anunciar</p>}
               </>
             )}
-            {!aoVivo && (
+            {!aoVivo && !encerrado && (
               <div style={{ maxWidth: 520 }}>
                 <ListaEspera drop="ultra-piloto" botao="Me avisa do drop" />
               </div>

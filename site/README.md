@@ -18,7 +18,7 @@ No **modo demo** (padrão) o site funciona de ponta a ponta sem nenhuma conta: f
 
 | Rota | O quê |
 |---|---|
-| `/` | Duas portas do mesmo peso (ULTRA × Originais), benefícios, grade, manifesto e detalhe da Gangster, lista de espera. Com drop no ar, vira a grade com a peça do drop em destaque (prévia no demo: `/?previa=drop`) |
+| `/` | Hero Gangster, ULTRA e Originais, benefícios, grade, manifesto e lista de espera. Com data de drop, um cartão na hero mostra a contagem e leva à prévia da coleção. Quando a contagem termina, entra a arte do lançamento e a grade destaca a peça do drop. |
 | `/loja` | Grade com filtro ULTRA / Originais e botão de tamanho da grade (2 ou 4 por linha; 1 ou 2 no celular), lembrado no navegador |
 | `/produto/[slug]` | Galeria por cor (trocar a cor troca as fotos), lupa no hover e tela cheia (toque/clique; voltar fecha), vídeo, preço no Pix, tamanho esgotado com "avise-me", tabela de medidas com instruções, frete por CEP, bloco "A estampa" (linha ULTRA) |
 | `/checkout` | Sem cadastro: dados → CEP → frete (grátis acima do mínimo) → aceite → escolhe Pix ou cartão → Payment Brick só com o método escolhido |
@@ -67,6 +67,8 @@ Imagens em `public/produtos/<slug>/` (frente/costas com borda transparente para 
 ## Motion
 
 Tudo respeita `prefers-reduced-motion` (nada anima, o conteúdo aparece pronto).
+
+No modo demo do Vercel Preview ou do servidor de desenvolvimento, use os controles abaixo da hero para simular `/?previa=normal`, `/?previa=contagem`, `/?previa=drop` e `/?previa=virada`. A virada leva 15 segundos e abre a hero do drop na mesma aba.
 
 - **Revelar na rolagem**: títulos sobem linha a linha, cards e fotos entram com leve zoom. Só CSS (`animation-timeline: view()`); navegador sem suporte mostra tudo direto. Contêiner de imagem animada usa `overflow: clip` (com `hidden` o `view()` trava).
 - **Texto que se decodifica**: `components/Decodifica.tsx`. Portas da home (ao entrar na tela e no hover), título e contador do drop, carimbo ESGOTADO, faixa "no ar".

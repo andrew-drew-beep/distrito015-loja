@@ -47,7 +47,7 @@
   line-height: 0.91;
 }
 
-.conteudo a { margin-top: 6px; }
+.conteudo > a { margin-top: 6px; }
 
 /* Cada linha do título sobe de dentro da própria máscara. */
 .linha {

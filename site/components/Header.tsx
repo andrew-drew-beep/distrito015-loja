@@ -31,7 +31,7 @@ export function Header() {
             {menu ? <IconeFechar /> : <IconeMenu />}
           </button>
           <Link href="/" className="header__logo" aria-label="Distrito015 — início">
-            <img src="/marca/logo-wordmark.png" alt="Distrito015" width={892} height={185} />
+            <img src="/marca/logo-inclinado.webp" alt="Distrito015" width={580} height={90} />
           </Link>
           <nav className="header__nav rotulo" aria-label="Principal">
             {NAV.map((n) => (
