@@ -38,7 +38,7 @@ export const loja = {
   descontoPixTeste: !env("DESCONTO_PIX_PCT"),
 
   // Frete grátis a partir de um subtotal (em reais). Vazio em produção = sem frete grátis.
-  // No modo demo usa R$ 3,00 como VALOR DE TESTE (os preços de teste são R$ 1,00).
+  // No modo demo usa R$ 3,00 como valor de teste para exercitar o frete grátis.
   freteGratisMinCentavos: env("FRETE_GRATIS_MIN")
     ? Math.round(Number(env("FRETE_GRATIS_MIN")) * 100)
     : modoDemo()

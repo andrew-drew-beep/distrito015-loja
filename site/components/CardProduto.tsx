@@ -9,7 +9,7 @@ export function CardProduto({ p, prioridade = false, destaque = false }: { p: Pr
   const frente = midias.find((i) => i.tipo === "frente");
   const costas = midias.find((i) => i.tipo === "costas");
   const seloClasse = p.selo === "ÚLTIMAS UNIDADES" ? "selo selo--ouro" : p.selo === "ESGOTADO" ? "selo selo--cinza" : "selo";
-  const pct = loja.descontoPixPct;
+  const pct = loja.descontoPixTeste ? null : loja.descontoPixPct;
   const vende = loja.modo === "demo" || !p.precoTeste;
   return (
     <Link href={`/produto/${p.slug}`} className={`card${destaque ? " card--destaque" : ""}`}>
