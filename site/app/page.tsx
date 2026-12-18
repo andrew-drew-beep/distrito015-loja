@@ -3,7 +3,7 @@ import { produtosVisiveis } from "@/lib/catalogo";
 import { loja } from "@/lib/config";
 import { dropNoAr, dropProgramado, dropUltraPiloto } from "@/lib/drops";
 import { ANTECEDENCIA_CONTAGEM_DROP } from "@/lib/calendario-drop";
-import { inicioPreviaDrop, modoPreviaDrop, previaDropDisponivel } from "@/lib/previa-drop";
+import { inicioPreviaDrop, modoPreviaDrop, mostrarControlesPrevia } from "@/lib/previa-drop";
 import { CardProduto } from "@/components/CardProduto";
 import { ListaEspera } from "@/components/ListaEspera";
 import { DuasPortas } from "@/components/DuasPortas";
@@ -30,7 +30,7 @@ export default async function Home(props: { searchParams: Promise<{ previa?: str
   const agenda = campanha?.inicio && Date.parse(campanha.inicio) - agora <= ANTECEDENCIA_CONTAGEM_DROP && (
     <AgendaDrop nome={campanha.nome} imagem={campanha.imagem} inicio={campanha.inicio} fim={campanha.fim} referencia={agora} previa={previa} />
   );
-  const controles = previaDropDisponivel() && <ControlesPreviaDrop modo={previa} />;
+  const controles = mostrarControlesPrevia(previa) && <ControlesPreviaDrop modo={previa} />;
   // A faixa de condições só anuncia desconto e frete grátis quando a marca definiu os valores (não os de teste).
   const pixReal = Boolean(loja.descontoPixPct && !loja.descontoPixTeste);
   const freteGratisReal = Boolean(loja.freteGratisMinCentavos && !loja.freteGratisTeste);

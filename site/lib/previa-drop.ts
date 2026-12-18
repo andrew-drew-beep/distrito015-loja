@@ -9,8 +9,14 @@ export const opcoesPrevia = [
 
 export type ModoPreviaDrop = (typeof opcoesPrevia)[number]["modo"];
 
+/** Prévia do dia de drop: liberada enquanto a loja estiver em modo demonstração (some sozinha em produção real). */
 export function previaDropDisponivel() {
-  return loja.modo === "demo" && (process.env.VERCEL_ENV === "preview" || process.env.NODE_ENV === "development");
+  return loja.modo === "demo";
+}
+
+/** No endereço principal, a barra de teste só aparece para quem entra pelo link de prévia (?previa=...). */
+export function mostrarControlesPrevia(modo: ModoPreviaDrop | null) {
+  return previaDropDisponivel() && (modo !== null || process.env.VERCEL_ENV !== "production");
 }
 
 export function modoPreviaDrop(valor: string | undefined) {
